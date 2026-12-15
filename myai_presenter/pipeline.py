@@ -156,8 +156,28 @@ def draft_scripts(proj: Project, settings, progress=None, **style) -> Project:
 
 def render_video(proj: Project, settings, opts: RenderOptions, progress=None,
                  warnings: list[str] | None = None) -> Path:
-    """Render the final MP4. Non-fatal problems are appended to `warnings`."""
+    """Render the final MP4. Non-fatal problems are appended to `warnings`.
+
+    If D-ID runs out of credits, the video is still made with the free moving photo and free voice.
+    """
+    from dataclasses import replace
+    from .avatar.did import OutOfCreditsError
+
     warnings = warnings if warnings is not None else []
+    try:
+        return _render(proj, settings, opts, progress, warnings)
+    except OutOfCreditsError:
+        if opts.provider != "d-id":
+            raise
+        warnings.append("Your D-ID credits ran out, so this video uses the free moving photo (no lip sync). "
+                        "Add D-ID credits, then press Make video again to get the lip-synced version. "
+                        "Slides already lip-synced are kept and won't be charged again.")
+        if progress:
+            progress(0, 1, "D-ID is out of credits, switching to the free version")
+        return _render(proj, settings, replace(opts, provider="mock", voice_mode="free"), progress, warnings)
+
+
+def _render(proj: Project, settings, opts: RenderOptions, progress, warnings: list[str]) -> Path:
     if not all(proj.approved):
         missing = [str(s.index) for s, ok in zip(proj.slides, proj.approved) if not ok]
         raise ValueError(f"Approve every slide script first (not approved: {', '.join(missing)})")

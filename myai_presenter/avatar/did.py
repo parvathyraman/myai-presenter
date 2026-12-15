@@ -20,6 +20,10 @@ class DIDError(RuntimeError):
     pass
 
 
+class OutOfCreditsError(DIDError):
+    """D-ID account has no credits left."""
+
+
 class DIDProvider(AvatarProvider):
     name = "d-id"
 
@@ -64,7 +68,8 @@ class DIDProvider(AvatarProvider):
             if r.status_code == 401:
                 hint = "D-ID rejected the API key. Copy it again from D-ID Studio > API and update the app's Secrets."
             elif r.status_code == 402 or "credit" in low or "insufficient" in low:
-                hint = "Your D-ID account is out of credits. Add credits or start a plan in D-ID Studio."
+                raise OutOfCreditsError("Your D-ID account is out of credits. Add credits or start a plan in "
+                                        f"D-ID Studio. (HTTP {r.status_code})")
             elif "face" in low:
                 hint = "D-ID couldn't find a face in the photo. Use a clear, front-facing photo of a real person."
             elif r.status_code == 429:

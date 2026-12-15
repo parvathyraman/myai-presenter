@@ -193,3 +193,23 @@ def test_recording_is_cleaned(tmp_path):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=2",
                     "-af", "volume=0.01", str(quiet)], check=True)
     assert probe(clean_recording(quiet, tmp_path / "q.mp3"))["duration"] > 1.5
+
+
+def test_out_of_did_credits_still_makes_free_video(samples, settings, monkeypatch):
+    from myai_presenter.avatar.did import OutOfCreditsError
+    from myai_presenter.avatar.mock import MockProvider
+
+    class Broke:
+        def generate(self, *a, **k):
+            raise OutOfCreditsError("Your D-ID account is out of credits.")
+
+    monkeypatch.setattr("myai_presenter.pipeline.synthesize_free", _fake_voice)
+    monkeypatch.setattr("myai_presenter.pipeline.SAMPLE_PHOTO", Path(__file__))  # treat the photo as a real one
+    monkeypatch.setattr("myai_presenter.pipeline.get_provider",
+                        lambda name, s: Broke() if name == "d-id" else MockProvider(s))
+    proj = draft_scripts(create_project(*samples, settings), settings)
+    proj.approved = [True] * len(proj.slides)
+    warnings = []
+    out = render_video(proj, settings, RenderOptions(provider="d-id", voice_mode="d-id"), warnings=warnings)
+    assert out.exists() and any("credits ran out" in w for w in warnings)
+    assert _mean_volume(out) > -40
