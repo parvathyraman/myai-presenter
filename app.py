@@ -123,11 +123,15 @@ with main:
         SAMPLE = Path(__file__).parent / "static" / "sample"
         b1, b2, _ = st.columns([1, 1.4, 2])
         read_clicked = b1.button("Read slides", type="primary", disabled=not (deck and photo and consent))
-        sample_clicked = b2.button("Try a sample deck", help="Loads a 3-slide demo deck and an illustrated photo.")
+        sample_clicked = b2.button("Try a sample deck", help="Loads a 3-slide demo deck. Uses your photo if you've uploaded one; otherwise an illustrated face, "
+                                       "which works for the preview but not for D-ID lip sync.")
         if read_clicked or sample_clicked:
             with st.spinner("Reading your slides…"):
                 if sample_clicked:
-                    proj = create_project(SAMPLE / "sample_deck.pptx", SAMPLE / "sample_photo.jpg", settings)
+                    # Use the uploaded photo if there is one: D-ID needs a real face, not the illustrated sample.
+                    sample_photo = (_save_upload(photo, Path(photo.name).suffix) if (photo and consent)
+                                    else SAMPLE / "sample_photo.jpg")
+                    proj = create_project(SAMPLE / "sample_deck.pptx", sample_photo, settings)
                 else:
                     proj = create_project(_save_upload(deck, ".pptx"), _save_upload(photo, Path(photo.name).suffix),
                                           settings)

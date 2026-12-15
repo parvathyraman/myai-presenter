@@ -23,6 +23,40 @@ def _outline(slides: list[SlideContent]) -> str:
     return "\n".join(f"{s.index}. {s.title or '(untitled)'}" for s in slides)
 
 
+FALLBACK_MODELS = ["gpt-4.1-mini", "gpt-4o-mini", "gpt-5-mini"]
+_working_model: dict[str, str] = {}
+
+
+def _complete(client, model: str, messages: list[dict]) -> str:
+    """Call the chat API, falling back to other models or plainer settings if the first try is refused."""
+    import openai
+
+    tried = []
+    models = [_working_model.get(model, model)] + [m for m in FALLBACK_MODELS if m != model]
+    last_error = None
+    for m in models:
+        for extra in ({"response_format": {"type": "json_object"}, "temperature": 0.6}, {}):
+            try:
+                resp = client.chat.completions.create(model=m, messages=messages, **extra)
+                _working_model[model] = m
+                return resp.choices[0].message.content or "{}"
+            except openai.AuthenticationError as e:
+                raise RuntimeError("OpenAI rejected the API key. Create a new key and update the app's Secrets.") from e
+            except openai.RateLimitError as e:
+                raise RuntimeError("OpenAI says the account is out of credit or rate-limited. "
+                                   "Add credit at platform.openai.com > Billing.") from e
+            except (openai.NotFoundError, openai.PermissionDeniedError) as e:  # model missing: try the next one
+                last_error = e
+                tried.append(m)
+                break
+            except openai.BadRequestError as e:  # setting not supported: retry plainer, then next model
+                last_error = e
+                tried.append(m)
+                continue
+    raise RuntimeError(f"OpenAI couldn't write the script with any of these models: {', '.join(dict.fromkeys(tried))}. "
+                       f"Set OPENAI_MODEL in Secrets. Details: {last_error}")
+
+
 def write_slide_script(
     client,
     model: str,
@@ -44,13 +78,8 @@ def write_slide_script(
         + (f"Extra instructions from the presenter: {extra_instructions}\n" if extra_instructions else "")
         + f"\n{slide.to_prompt_text()}"
     )
-    resp = client.chat.completions.create(
-        model=model,
-        messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}],
-        response_format={"type": "json_object"},
-        temperature=0.6,
-    )
-    content = resp.choices[0].message.content or "{}"
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    content = _complete(client, model, messages)
     try:
         return json.loads(content).get("script", "").strip()
     except json.JSONDecodeError:

@@ -6,6 +6,7 @@ Flow: upload image (and audio) -> POST /talks -> poll GET /talks/{id} -> downloa
 
 from __future__ import annotations
 
+import base64
 import mimetypes
 import time
 from pathlib import Path
@@ -28,20 +29,55 @@ class DIDProvider(AvatarProvider):
         self.poll_seconds = poll_seconds
         self.timeout_seconds = timeout_seconds
         self.session = requests.Session()
-        # D-ID keys are used as-is in a Basic auth header
-        self.session.headers.update({"Authorization": f"Basic {settings.did_api_key}", "accept": "application/json"})
+        # D-ID documents sending the key in a Basic auth header. Depending on where the key was copied from it
+        # may already be encoded or not, so try it as-is first and fall back to base64 on a 401.
+        key = settings.did_api_key.strip()
+        self._auth_options = [key]
+        if ":" in key:
+            self._auth_options.append(base64.b64encode(key.encode()).decode())
+        self._auth_index = 0
+        self._set_auth()
+        self.session.headers.update({"accept": "application/json"})
         self._image_cache: dict[str, str] = {}
+
+    def _set_auth(self):
+        self.session.headers["Authorization"] = f"Basic {self._auth_options[self._auth_index]}"
+
+    def _send(self, method: str, url: str, **kw) -> requests.Response:
+        """Send a request; on 401 switch to the other key format once and retry."""
+        files = kw.get("files")
+        r = self.session.request(method, url, **kw)
+        if r.status_code == 401 and self._auth_index + 1 < len(self._auth_options):
+            self._auth_index += 1
+            self._set_auth()
+            if files:  # rewind uploaded file handles before retrying
+                for f in files.values():
+                    f[1].seek(0)
+            r = self.session.request(method, url, **kw)
+        return r
 
     # --- helpers -------------------------------------------------------------
     def _check(self, r: requests.Response) -> dict:
         if r.status_code >= 400:
-            raise DIDError(f"D-ID {r.request.method} {r.url} failed ({r.status_code}): {r.text[:500]}")
+            body = r.text[:400]
+            low = body.lower()
+            if r.status_code == 401:
+                hint = "D-ID rejected the API key. Copy it again from D-ID Studio > API and update the app's Secrets."
+            elif r.status_code == 402 or "credit" in low or "insufficient" in low:
+                hint = "Your D-ID account is out of credits. Add credits or start a plan in D-ID Studio."
+            elif "face" in low:
+                hint = "D-ID couldn't find a face in the photo. Use a clear, front-facing photo of a real person."
+            elif r.status_code == 429:
+                hint = "D-ID is rate-limiting requests. Wait a minute and try again."
+            else:
+                hint = "D-ID returned an error."
+            raise DIDError(f"{hint} (HTTP {r.status_code}: {body})")
         return r.json()
 
     def _upload(self, endpoint: str, field: str, path: Path) -> str:
         mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
         with open(path, "rb") as fh:
-            r = self.session.post(f"{self.base}/{endpoint}", files={field: (path.name, fh, mime)}, timeout=120)
+            r = self._send("POST", f"{self.base}/{endpoint}", files={field: (path.name, fh, mime)}, timeout=120)
         return self._check(r)["url"]
 
     def upload_image(self, photo_path: Path) -> str:
@@ -75,17 +111,20 @@ class DIDProvider(AvatarProvider):
             # stitch=True returns the whole photo animated, not just a face crop
             "config": {"stitch": True, "result_format": "mp4"},
         }
-        talk = self._check(self.session.post(f"{self.base}/talks", json=body, timeout=60))
+        talk = self._check(self._send("POST", f"{self.base}/talks", json=body, timeout=60))
         talk_id = talk["id"]
 
         deadline = time.time() + self.timeout_seconds
         while True:
-            info = self._check(self.session.get(f"{self.base}/talks/{talk_id}", timeout=60))
+            info = self._check(self._send("GET", f"{self.base}/talks/{talk_id}", timeout=60))
             status = info.get("status")
             if status == "done":
                 break
             if status in ("error", "rejected"):
-                raise DIDError(f"D-ID talk {talk_id} {status}: {info.get('error') or info}")
+                err = str(info.get("error") or info)
+                hint = ("D-ID couldn't find a face in the photo. Use a clear, front-facing photo of a real person."
+                        if "face" in err.lower() else f"D-ID could not make this clip ({status}).")
+                raise DIDError(f"{hint} Details: {err[:300]}")
             if time.time() > deadline:
                 raise DIDError(f"D-ID talk {talk_id} timed out (last status: {status})")
             time.sleep(self.poll_seconds)

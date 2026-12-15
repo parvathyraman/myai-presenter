@@ -49,29 +49,89 @@ def test_full_pipeline_with_mock_avatar(samples, settings):
     assert info["has_audio"] and info["duration"] > 5
 
 
+def _resp(data, code=200):
+    r = MagicMock(status_code=code, text=str(data))
+    r.json.return_value = data
+    return r
+
+
 def test_did_provider_flow(tmp_path, samples, monkeypatch):
     s = Settings()
     s.did_api_key = "test-key"
     p = DIDProvider(s, poll_seconds=0)
+    calls = []
 
-    def resp(data, code=200):
-        r = MagicMock(status_code=code)
-        r.json.return_value = data
-        return r
+    def fake(method, url, **kw):
+        calls.append((method, url, kw))
+        if url.endswith("/images"):
+            return _resp({"url": "s3://img"})
+        if url.endswith("/talks") and method == "POST":
+            return _resp({"id": "tlk_1"})
+        return _resp({"status": "done", "result_url": "https://x/v.mp4"} if len(calls) > 3 else {"status": "started"})
 
-    p.session.post = MagicMock(side_effect=[resp({"url": "s3://img"}), resp({"id": "tlk_1"})])
-    p.session.get = MagicMock(side_effect=[resp({"status": "started"}),
-                                           resp({"status": "done", "result_url": "https://x/v.mp4"})])
+    p.session.request = fake
     dl = MagicMock()
     dl.__enter__.return_value.iter_content.return_value = [b"video-bytes"]
     monkeypatch.setattr("myai_presenter.avatar.did.requests.get", lambda *a, **k: dl)
 
     out = p.generate(samples[1], tmp_path / "clip.mp4", text="Hello there")
     assert out.read_bytes() == b"video-bytes"
-    body = p.session.post.call_args_list[1].kwargs["json"]
+    body = [c for c in calls if c[1].endswith("/talks") and c[0] == "POST"][0][2]["json"]
     assert body["source_url"] == "s3://img"
     assert body["script"]["type"] == "text" and body["script"]["provider"]["voice_id"] == s.did_voice_id
     assert p.session.headers["Authorization"] == "Basic test-key"
+
+
+def test_did_retries_with_encoded_key_and_explains_errors(samples):
+    import base64
+    s = Settings()
+    s.did_api_key = "user@mail.com:secret"
+    p = DIDProvider(s, poll_seconds=0)
+    seen = []
+
+    def fake(method, url, **kw):
+        seen.append(p.session.headers["Authorization"])
+        if len(seen) == 1:
+            return _resp({"description": "Unauthorized"}, 401)
+        return _resp({"kind": "InsufficientCreditsError", "description": "not enough credits"}, 402)
+
+    p.session.request = fake
+    with pytest.raises(Exception, match="out of credits"):
+        p.upload_image(samples[1])
+    assert seen[0] == "Basic user@mail.com:secret"
+    assert seen[1] == "Basic " + base64.b64encode(b"user@mail.com:secret").decode()
+
+
+def test_openai_falls_back_to_another_model():
+    try:
+        import httpx2 as httpx
+    except ImportError:
+        import httpx
+    import openai
+    from myai_presenter import script_writer
+
+    script_writer._working_model.clear()
+    req = httpx.Request("POST", "https://api.openai.com/v1/chat/completions")
+    used = []
+
+    def create(model, messages, **kw):
+        used.append(model)
+        if model == "retired-model":
+            raise openai.NotFoundError("model not found", response=httpx.Response(404, request=req), body=None)
+        msg = MagicMock(); msg.content = '{"script": "Hello from the fallback model."}'
+        return MagicMock(choices=[MagicMock(message=msg)])
+
+    client = MagicMock()
+    client.chat.completions.create = create
+    slides = read_pptx_for_test()
+    text = script_writer.write_slide_script(client, "retired-model", slides, slides[0])
+    assert text == "Hello from the fallback model." and used[0] == "retired-model" and used[1] != "retired-model"
+
+
+def read_pptx_for_test():
+    import tempfile
+    d = Path(tempfile.mkdtemp())
+    return read_pptx(make_deck(d / "d.pptx"))
 
 
 def _fake_voice(text, out_path, voice="x", rate="+0%"):
