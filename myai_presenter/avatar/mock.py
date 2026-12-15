@@ -27,7 +27,7 @@ class MockProvider(AvatarProvider):
 
         vf = (
             "scale=720:720:force_original_aspect_ratio=increase,crop=720:720,"
-            "scale=w='720*(1+0.015*sin(2*PI*t/3))':h=-2:eval=frame,crop=720:720,format=yuv420p"
+            "scale=w='2*trunc(360*(1.02+0.015*sin(2*PI*t/3)))':h=-2:eval=frame,crop=720:720,format=yuv420p"
         )
         cmd = [ff, "-y", "-loglevel", "error", "-loop", "1", "-framerate", "25", "-i", str(photo_path)]
         if audio_path:

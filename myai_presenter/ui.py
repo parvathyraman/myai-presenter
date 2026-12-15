@@ -1,0 +1,284 @@
+"""Visual styling for the Streamlit app: a dark 'stage' theme.
+
+Palette
+  night    #121129  page background (a stage in the dark)
+  velvet   #1C1A3A  panels, inputs
+  iris     #8B7CFF  accent: buttons, focus, progress
+  spot     #FFC857  spotlight gold, used only in the hero beam
+  lavender #CFCBEA  body text
+Type: Bricolage Grotesque (headings), Figtree (body)
+"""
+
+from __future__ import annotations
+
+import html
+
+import streamlit as st
+
+CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap');
+
+:root {
+  --night: #121129;
+  --velvet: #1C1A3A;
+  --velvet-2: #252250;
+  --line: rgba(207, 203, 234, 0.14);
+  --iris: #8B7CFF;
+  --iris-deep: #6A58F0;
+  --spot: #FFC857;
+  --lavender: #CFCBEA;
+  --white: #F7F5FF;
+  --muted: #9C97C4;
+}
+
+/* ---- base ---------------------------------------------------------------- */
+html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"],
+.stMarkdown, p, label, input, textarea, button, li {
+  font-family: 'Figtree', system-ui, sans-serif !important;
+}
+[data-testid="stAppViewContainer"] {
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(139, 124, 255, 0.16), transparent 60%),
+    var(--night);
+  color: var(--lavender);
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stMainBlockContainer"], .block-container { max-width: 1120px; padding-top: 2.5rem; }
+h1, h2, h3, h4 {
+  font-family: 'Bricolage Grotesque', 'Figtree', sans-serif !important;
+  color: var(--white) !important;
+  letter-spacing: -0.02em;
+}
+p, li, label, [data-testid="stCaptionContainer"] { color: var(--lavender); }
+[data-testid="stCaptionContainer"] { color: var(--muted) !important; }
+a { color: var(--iris) !important; }
+::selection { background: rgba(139, 124, 255, 0.45); color: var(--white); }
+
+/* ---- hero: the one orchestrated moment ---------------------------------- */
+.mp-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 3.2rem 2.6rem 2.8rem;
+  margin-bottom: 2.4rem;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #1A1840 0%, #141231 100%);
+  border: 1px solid var(--line);
+}
+.mp-hero .beam {
+  position: absolute;
+  top: -40%;
+  left: 8%;
+  width: 46%;
+  height: 190%;
+  background: linear-gradient(180deg, rgba(255, 200, 87, 0.30), rgba(255, 200, 87, 0.05) 55%, transparent 80%);
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  filter: blur(18px);
+  transform-origin: 50% 0;
+  animation: mp-sweep 2.4s cubic-bezier(.22, .9, .28, 1) both;
+  pointer-events: none;
+}
+.mp-hero .pool {
+  position: absolute;
+  left: 4%;
+  bottom: -60px;
+  width: 54%;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 200, 87, 0.22), transparent);
+  animation: mp-pool 2.4s ease-out both;
+  pointer-events: none;
+}
+.mp-hero .brand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 1.4rem;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: .95rem;
+}
+.mp-hero .brand i {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--spot);
+  box-shadow: 0 0 14px var(--spot);
+}
+.mp-hero h1 {
+  position: relative;
+  margin: 0;
+  font-size: clamp(2.6rem, 6vw, 4.6rem) !important;
+  line-height: 1.02 !important;
+  font-weight: 800 !important;
+  max-width: 13ch;
+  animation: mp-lit 2.4s ease-out both;
+}
+.mp-hero p.sub {
+  position: relative;
+  max-width: 46ch;
+  margin: 1.2rem 0 0;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--lavender);
+  animation: mp-lit 2.4s .25s ease-out both;
+}
+@keyframes mp-sweep {
+  0%   { transform: rotate(-38deg); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: rotate(-12deg); opacity: 1; }
+}
+@keyframes mp-pool { 0% { opacity: 0; } 60% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes mp-lit  { 0% { opacity: .25; } 55% { opacity: .25; } 100% { opacity: 1; } }
+
+/* ---- steps (a real sequence, so they are numbered) ----------------------- */
+.mp-step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin: 2.6rem 0 1.1rem;
+}
+.mp-step .n {
+  flex: none;
+  display: grid; place-items: center;
+  width: 2.6rem; height: 2.6rem;
+  border-radius: 50%;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--white);
+  background: var(--velvet-2);
+  border: 1px solid var(--line);
+}
+.mp-step.active .n {
+  background: linear-gradient(135deg, var(--iris), var(--iris-deep));
+  border-color: transparent;
+  box-shadow: 0 0 0 6px rgba(139, 124, 255, 0.16);
+}
+.mp-step.done .n { background: #2B6E55; border-color: transparent; }
+.mp-step h3 { margin: .15rem 0 .2rem !important; font-size: 1.55rem !important; font-weight: 700 !important; }
+.mp-step p { margin: 0; color: var(--muted); }
+.mp-step > div { padding-top: .1rem; }
+
+/* ---- inputs ------------------------------------------------------------------ */
+[data-testid="stFileUploaderDropzone"] {
+  background: var(--velvet) !important;
+  border: 1.5px dashed rgba(139, 124, 255, 0.45) !important;
+  border-radius: 18px !important;
+  transition: border-color .2s ease, background .2s ease;
+}
+[data-testid="stFileUploaderDropzone"]:hover {
+  border-color: var(--iris) !important;
+  background: #211E46 !important;
+}
+textarea, input[type="text"], input[type="password"], [data-baseweb="select"] > div {
+  background: var(--velvet) !important;
+  color: var(--white) !important;
+  border-radius: 12px !important;
+  border-color: var(--line) !important;
+}
+textarea { line-height: 1.6 !important; font-size: 1rem !important; }
+textarea:focus, input:focus { border-color: var(--iris) !important; box-shadow: 0 0 0 3px rgba(139, 124, 255, .25) !important; }
+[data-testid="stExpander"] details {
+  background: var(--velvet);
+  border: 1px solid var(--line) !important;
+  border-radius: 16px;
+}
+
+/* ---- buttons: motion answers the click ----------------------------------- */
+.stButton > button, .stDownloadButton > button {
+  border-radius: 999px !important;
+  padding: .6rem 1.4rem !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--line) !important;
+  background: var(--velvet-2) !important;
+  color: var(--white) !important;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+.stButton > button:hover { background: #2E2A60 !important; }
+.stButton > button[kind="primary"], .stDownloadButton > button {
+  background: linear-gradient(135deg, var(--iris), var(--iris-deep)) !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 26px -10px rgba(139, 124, 255, .8);
+}
+.stButton > button[kind="primary"]:hover, .stDownloadButton > button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px -10px rgba(139, 124, 255, 1);
+}
+.stButton > button:active { transform: translateY(1px) scale(.98); }
+.stButton > button:disabled { opacity: .4; box-shadow: none !important; }
+button:focus-visible { outline: 2px solid var(--spot) !important; outline-offset: 3px; }
+
+/* ---- slide rows, progress, alerts ---------------------------------------- */
+[data-testid="stImage"] img { border-radius: 14px; border: 1px solid var(--line); }
+[data-testid="stProgress"] div[role="progressbar"] > div > div {
+  background: linear-gradient(90deg, var(--iris-deep), var(--iris), #B9AEFF) !important;
+}
+[data-testid="stAlert"] > div {
+  border-radius: 14px !important;
+  background: var(--velvet) !important;
+  border: 1px solid var(--line) !important;
+  border-left: 3px solid var(--iris) !important;
+  color: var(--lavender) !important;
+}
+[data-testid="stAlertContentSuccess"], [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) > div { border-left-color: #4FD1A5 !important; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) > div { border-left-color: var(--spot) !important; }
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"]) > div { border-left-color: #FF6B8B !important; }
+hr { border-color: var(--line) !important; }
+[data-testid="stVideo"] video, video { border-radius: 20px; box-shadow: 0 30px 80px -30px rgba(139,124,255,.6); }
+
+/* ---- sidebar --------------------------------------------------------------------- */
+[data-testid="stSidebar"] {
+  background: #17153A;
+  border-right: 1px solid var(--line);
+}
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { font-size: 1.15rem !important; }
+
+/* ---- password screen ---------------------------------------------------------------- */
+.mp-gate { max-width: 420px; margin: 12vh auto 1.5rem; text-align: center; }
+.mp-gate h1 { font-size: 2.6rem !important; font-weight: 800 !important; margin-bottom: .4rem; }
+.mp-gate p { color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 640px) {
+  .mp-hero { padding: 2.2rem 1.4rem 2rem; border-radius: 22px; }
+}
+</style>
+"""
+
+
+def inject_css() -> None:
+    st.markdown(CSS, unsafe_allow_html=True)
+
+
+def hero() -> None:
+    st.markdown(
+        """
+<div class="mp-hero">
+  <div class="beam"></div><div class="pool"></div>
+  <p class="brand"><i></i>MyAI Presenter</p>
+  <h1>Your deck, presented by you.</h1>
+  <p class="sub">Upload your slides and one photo. Check the script for each slide, and get back a video of you presenting it.</p>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
+
+
+def step(n: int, title: str, text: str, state: str = "") -> None:
+    """state: '' | 'active' | 'done'"""
+    mark = "✓" if state == "done" else str(n)
+    st.markdown(
+        f'<div class="mp-step {state}"><span class="n">{mark}</span>'
+        f"<div><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p></div></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def gate() -> None:
+    st.markdown(
+        '<div class="mp-gate"><h1>MyAI Presenter</h1>'
+        "<p>Enter the password to open the studio.</p></div>",
+        unsafe_allow_html=True,
+    )

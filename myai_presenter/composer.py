@@ -49,45 +49,70 @@ def _font(size):
     return ImageFont.load_default()
 
 
+STYLES = {
+    # background top/bottom, ring, label background, glow colour, shadow strength
+    "stage": dict(top=(30, 27, 66), bottom=(14, 13, 34), ring=(139, 124, 255), label=(106, 88, 240),
+                  glow=(139, 124, 255), shadow=170),
+    "light": dict(top=(240, 242, 247), bottom=(228, 232, 240), ring=(255, 255, 255), label=(0, 0, 0),
+                  glow=None, shadow=110),
+}
+
+
+def _gradient(top, bottom) -> Image.Image:
+    g = Image.new("RGB", (1, 2))
+    g.putpixel((0, 0), top)
+    g.putpixel((0, 1), bottom)
+    return g.resize((W, H), Image.BICUBIC)
+
+
 def make_background(slide_png: Path, out_png: Path, *, position: str, size: int, margin: int,
-                    shape: str, label: str | None, layout: str = "overlay") -> Path:
-    """Slide + drop shadow + ring where the avatar will sit + optional disclosure label."""
+                    shape: str, label: str | None, layout: str = "overlay", style: str = "stage") -> Path:
+    """Background, slide, presenter ring and optional disclosure label, as one still image."""
+    sty = STYLES.get(style, STYLES["stage"])
     src = Image.open(slide_png).convert("RGB")
+    x, y = avatar_box(position, size, margin, layout)
+    ring = 8
+
     if layout == "sidebar":
-        slide = Image.new("RGB", (W, H), (236, 239, 244))
+        canvas = _gradient(sty["top"], sty["bottom"])
+        if sty["glow"]:  # soft spotlight behind the presenter, painted before the slide
+            glow = Image.new("L", (W, H), 0)
+            pad = int(size * 0.45)
+            ImageDraw.Draw(glow).ellipse([x - pad, y - pad, x + size + pad, y + size + pad], fill=120)
+            canvas.paste(sty["glow"], (0, 0), glow.filter(ImageFilter.GaussianBlur(70)))
         sw = W - size - 3 * margin
         small = src.resize((sw, round(sw * 9 / 16)), Image.LANCZOS)
         sx = 2 * margin + size if "left" in position else margin
         sy = (H - small.height) // 2
-        frame = Image.new("L", (W, H), 0)
-        ImageDraw.Draw(frame).rectangle([sx, sy + 6, sx + small.width, sy + small.height + 6], fill=90)
-        slide.paste((0, 0, 0), (0, 0), frame.filter(ImageFilter.GaussianBlur(10)))
-        slide.paste(small, (sx, sy))
+        shadow = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(shadow).rounded_rectangle([sx, sy + 10, sx + small.width, sy + small.height + 14], 18,
+                                                 fill=sty["shadow"])
+        canvas.paste((0, 0, 0), (0, 0), shadow.filter(ImageFilter.GaussianBlur(18)))
+        corners = Image.new("L", small.size, 0)
+        ImageDraw.Draw(corners).rounded_rectangle([0, 0, small.width - 1, small.height - 1], 14, fill=255)
+        canvas.paste(small, (sx, sy), corners)
     else:
-        slide = src.resize((W, H), Image.LANCZOS)
-    x, y = avatar_box(position, size, margin, layout)
-    ring = 8
+        canvas = src.resize((W, H), Image.LANCZOS)
 
     shadow = Image.new("L", (W, H), 0)
     sd = ImageDraw.Draw(shadow)
     box = [x - ring, y - ring + 6, x + size + ring, y + size + ring + 6]
     sd.ellipse(box, fill=120) if shape == "circle" else sd.rounded_rectangle(box, 24, fill=120)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
-    slide.paste((0, 0, 0), (0, 0), shadow)
+    canvas.paste((0, 0, 0), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
 
-    d = ImageDraw.Draw(slide)
+    d = ImageDraw.Draw(canvas)
     box = [x - ring, y - ring, x + size + ring, y + size + ring]
-    d.ellipse(box, fill="white") if shape == "circle" else d.rounded_rectangle(box, 24, fill="white")
+    d.ellipse(box, fill=sty["ring"]) if shape == "circle" else d.rounded_rectangle(box, 24, fill=sty["ring"])
 
     if label:
         f = _font(22)
         tw = d.textlength(label, font=f)
         lx = x + (size - tw) / 2
-        ly = y - ring - 40 if ("bottom" in position and layout != "sidebar") else y + size + ring + 14
-        d.rounded_rectangle([lx - 12, ly - 6, lx + tw + 12, ly + 30], 8, fill=(0, 0, 0))
+        ly = y - ring - 40 if ("bottom" in position and layout != "sidebar") else y + size + ring + 16
+        d.rounded_rectangle([lx - 14, ly - 6, lx + tw + 14, ly + 30], 16, fill=sty["label"])
         d.text((lx, ly), label, font=f, fill="white")
 
-    slide.save(out_png)
+    canvas.save(out_png)
     return out_png
 
 
@@ -106,13 +131,14 @@ def make_mask(size: int, shape: str, out_png: Path) -> Path:
 def compose_segment(slide_png: Path, avatar_mp4: Path, out_mp4: Path, *, work_dir: Path,
                     position: str = "bottom-right", shape: str = "circle", size: int = 380,
                     margin: int = 48, tail: float = 0.7, label: str | None = "AI-generated presenter",
-                    layout: str = "sidebar", ffmpeg: str = "ffmpeg", ffprobe: str = "ffprobe") -> Path:
+                    layout: str = "sidebar", style: str = "stage",
+                    ffmpeg: str = "ffmpeg", ffprobe: str = "ffprobe") -> Path:
     info = probe(avatar_mp4, ffprobe)
     total = info["duration"] + tail
     if layout == "sidebar":
         size = min(size, 340)
     bg = make_background(slide_png, work_dir / f"{out_mp4.stem}_bg.png", position=position,
-                         size=size, margin=margin, shape=shape, label=label, layout=layout)
+                         size=size, margin=margin, shape=shape, label=label, layout=layout, style=style)
     mask = make_mask(size, shape, work_dir / f"mask_{shape}_{size}.png")
     x, y = avatar_box(position, size, margin, layout)
 

@@ -17,7 +17,8 @@ slide images (LibreOffice) ─► FFmpeg: slide + presenter window ─► presen
 - **Edit-and-approve step:** the video can't be rendered until every script is approved
 - Voice options: D-ID built-in neural voices, a **free neural voice** (no key), OpenAI TTS, or **your own recording per slide**
 - Lip-synced talking avatar from a single photo (D-ID Talks API)
-- Layouts: *sidebar* (slide shrinks so nothing is covered) or *overlay*; circle or rounded window; four positions
+- Dark "stage" design with custom fonts and a spotlight intro; videos in a matching dark stage or light style
+- Layouts: side by side (nothing covered) or over the slide; circle or rounded frame; four positions
 - "AI-generated presenter" label on by default; optional background music
 - Caching: re-rendering after editing one slide only re-generates (and re-bills) that slide
 - **Demo mode:** works with no API keys at all (simple scripts, free voice, no lip sync)

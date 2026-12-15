@@ -45,6 +45,7 @@ class RenderOptions:
     voice_mode: str = "d-id"            # "d-id" (D-ID built-in) | "free" (edge-tts) | "openai"
     voice_id: str | None = None         # Microsoft neural voice name, e.g. en-IN-NeerjaNeural
     tts_instructions: str = ""          # OpenAI TTS style prompt
+    style: str = "stage"                # "stage" (dark) | "light"
     layout: str = "sidebar"             # "sidebar" (nothing covered) | "overlay"
     position: str = "bottom-right"
     shape: str = "circle"               # "circle" | "rounded"
@@ -192,7 +193,8 @@ def render_video(proj: Project, settings, opts: RenderOptions, progress=None,
                 except Exception as e:  # noqa: BLE001
                     if opts.provider != "mock":
                         raise RuntimeError(f"Free voice failed: {e}. Choose another voice option.") from e
-                    warnings.append(f"Free voice unavailable ({e}); the preview is silent.")
+                    warnings.append("The free voice service couldn't be reached, so this preview has no sound. "
+                                    f"Try again in a minute, or pick another voice. (Details: {str(e)[:80]})")
                     free_voice_ok = False
                     audio_path = None
             voice_key = "free:" + audio_path.name if audio_path else "silent"
@@ -222,7 +224,7 @@ def render_video(proj: Project, settings, opts: RenderOptions, progress=None,
             progress(i, n, f"{step}: compositing")
         seg = dirs["segments"] / f"seg_{slide.index:03d}.mp4"
         composer.compose_segment(Path(img), clip, seg, work_dir=dirs["tmp"], position=opts.position,
-                                 shape=opts.shape, size=opts.size, label=opts.label, layout=opts.layout,
+                                 shape=opts.shape, size=opts.size, label=opts.label, layout=opts.layout, style=opts.style,
                                  ffmpeg=settings.ffmpeg_bin, ffprobe=settings.ffprobe_bin)
         segments.append(seg)
 

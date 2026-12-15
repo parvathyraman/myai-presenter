@@ -2,4 +2,11 @@
 maxUploadSize = 200
 
 [theme]
-primaryColor = "#1E40AF"
+base = "dark"
+primaryColor = "#8B7CFF"
+backgroundColor = "#121129"
+secondaryBackgroundColor = "#1C1A3A"
+textColor = "#CFCBEA"
+
+[client]
+toolbarMode = "minimal"
