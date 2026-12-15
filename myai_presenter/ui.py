@@ -234,12 +234,6 @@ hr { border-color: var(--line) !important; }
 .mp-side-title { font-family: 'Instrument Serif', serif; font-size: 2rem; color: var(--ink); margin: 0; }
 .mp-side-sub { color: var(--muted); font-size: .92rem; margin: .1rem 0 1rem; }
 
-/* ---- password screen ------------------------------------------------------------------ */
-.mp-gate { max-width: 440px; margin: 14vh auto 1.4rem; text-align: center; }
-.mp-gate .logo { width: 76px; height: 76px; margin: 0 auto 1.3rem; filter: drop-shadow(0 16px 30px rgba(187,169,255,.45)); }
-.mp-gate .logo svg { width: 100%; height: 100%; display: block; }
-.mp-gate h1 { font-size: 3.4rem !important; margin: 0 0 .4rem; }
-.mp-gate p { color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -385,11 +379,3 @@ def summary(rows: list[tuple[str, str]], approved: int, total: int) -> None:
 def sidebar_header() -> None:
     st.markdown('<p class="mp-side-title">Settings</p><p class="mp-side-sub">Your presenter, voice and video look.</p>',
                 unsafe_allow_html=True)
-
-
-def gate() -> None:
-    st.markdown(
-        f'<div class="mp-gate"><div class="logo">{logo("gate")}</div><h1>Presently</h1>'
-        "<p>Your deck, presented by you. Enter the password to open the studio.</p></div>",
-        unsafe_allow_html=True,
-    )

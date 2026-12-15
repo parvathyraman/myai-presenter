@@ -42,9 +42,6 @@ class Settings:
     did_voice_id: str = field(default_factory=lambda: _env("DID_VOICE_ID", "en-IN-NeerjaNeural"))
     did_base_url: str = field(default_factory=lambda: _env("DID_BASE_URL", "https://api.d-id.com"))
 
-    # Protects a deployed app so strangers can't spend your credits
-    app_password: str = field(default_factory=lambda: _env("APP_PASSWORD"))
-
     # Local tools
     soffice_bin: str = field(default_factory=lambda: _env("SOFFICE_BIN", "soffice"))
     ffmpeg_bin: str = field(default_factory=lambda: _env("FFMPEG_BIN", "ffmpeg"))

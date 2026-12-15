@@ -111,14 +111,8 @@ def test_free_voice_failure_falls_back_to_silent_preview(samples, settings, monk
     assert out.exists() and len(warnings) == 1 and "couldn't be reached" in warnings[0]
 
 
-def test_password_gate(monkeypatch):
+def test_app_opens_without_password():
     from streamlit.testing.v1 import AppTest
-    monkeypatch.setenv("APP_PASSWORD", "letmein")
     at = AppTest.from_file("../app.py", default_timeout=60).run()
-    def unlocked():
-        return any("Upload your deck" in m.value for m in at.markdown)
-    assert not unlocked()                                        # app hidden
-    at.text_input[0].input("wrong").run()
-    assert at.error and "password isn't right" in at.error[0].value
-    at.text_input[0].input("letmein").run()
-    assert unlocked()                                            # app unlocked
+    assert not at.exception
+    assert any("Upload your deck" in m.value for m in at.markdown)

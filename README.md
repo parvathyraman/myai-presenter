@@ -26,7 +26,6 @@ slide images (LibreOffice) ─► FFmpeg: slide + presenter window ─► presen
 - "AI-generated presenter" label on by default; optional background music
 - Caching: re-rendering after editing one slide only re-generates (and re-bills) that slide
 - **Demo mode:** works with no API keys at all (simple scripts, free voice, no lip sync)
-- Optional password protection for a deployed app
 - Pluggable avatar providers (`myai_presenter/avatar/`), so HeyGen or a local model can be added
 
 ## Project structure
@@ -68,14 +67,13 @@ tests/                      pytest suite + sample deck/photo generator
 2. Go to share.streamlit.io, sign in with GitHub, and click **Create app** → *Deploy a public app from GitHub*.
 3. Pick the repository, branch `main`, main file `app.py`. Under **Advanced settings**, choose Python 3.12 and paste your secrets (see `.streamlit/secrets.toml.example`):
    ```toml
-   APP_PASSWORD = "choose-a-password"
    OPENAI_API_KEY = "sk-..."     # optional
    DID_API_KEY = "..."           # optional
    ```
 4. Click **Deploy**. `packages.txt` makes Streamlit install FFmpeg and LibreOffice automatically, so the first build takes a few minutes.
 5. To add keys later: app menu → **Settings** → **Secrets**, then save. The app restarts with the new keys.
 
-Always set `APP_PASSWORD` on a public deployment. Otherwise anyone with the link can spend your OpenAI and D-ID credits.
+The app has no login, so anyone with the link can use it. That's fine in free preview mode. Once you add OpenAI or D-ID keys, anyone using the app spends your credits, so share the link carefully or set spending limits in those accounts.
 
 ## Using it
 1. Upload your `.pptx` and a clear, front-facing, well-lit photo (head and shoulders, neutral background, no sunglasses).

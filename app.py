@@ -5,7 +5,6 @@ Run:  streamlit run app.py
 
 from __future__ import annotations
 
-import hmac
 import tempfile
 from pathlib import Path
 
@@ -34,20 +33,6 @@ def _project() -> Project | None:
     if not root or not (Path(root) / "project.json").exists():
         return None
     return Project.load(Path(root))
-
-
-# --- Password gate (only when APP_PASSWORD is set) -------------------------------------
-if settings.app_password and not st.session_state.get("authed"):
-    ui.gate()
-    _, mid, _ = st.columns([1, 1.2, 1])
-    with mid:
-        pw = st.text_input("Password", type="password", label_visibility="collapsed", placeholder="Password")
-        if pw:
-            if hmac.compare_digest(pw.encode(), settings.app_password.encode()):
-                st.session_state.authed = True
-                st.rerun()
-            st.error("That password isn't right. Try again.")
-    st.stop()
 
 
 VOICE_LABELS = {"d-id": "D-ID voice", "free": "Free neural voice", "openai": "OpenAI voice"}
