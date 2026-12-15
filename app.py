@@ -120,9 +120,17 @@ with main:
         consent = st.checkbox("This is my own photo, or I have the person's permission, and I understand the video "
                               "will be AI-generated.")
 
-        if st.button("Read slides", type="primary", disabled=not (deck and photo and consent)):
+        SAMPLE = Path(__file__).parent / "static" / "sample"
+        b1, b2, _ = st.columns([1, 1.4, 2])
+        read_clicked = b1.button("Read slides", type="primary", disabled=not (deck and photo and consent))
+        sample_clicked = b2.button("Try a sample deck", help="Loads a 3-slide demo deck and an illustrated photo.")
+        if read_clicked or sample_clicked:
             with st.spinner("Reading your slides…"):
-                proj = create_project(_save_upload(deck, ".pptx"), _save_upload(photo, Path(photo.name).suffix), settings)
+                if sample_clicked:
+                    proj = create_project(SAMPLE / "sample_deck.pptx", SAMPLE / "sample_photo.jpg", settings)
+                else:
+                    proj = create_project(_save_upload(deck, ".pptx"), _save_upload(photo, Path(photo.name).suffix),
+                                          settings)
             for k in [k for k in st.session_state if k.startswith(("script_", "ok_", "pending_", "video"))]:
                 del st.session_state[k]
             st.session_state.project_root = str(proj.root)

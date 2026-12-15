@@ -235,6 +235,25 @@ hr { border-color: var(--line) !important; }
 .mp-side-sub { color: var(--muted); font-size: .92rem; margin: .1rem 0 1rem; }
 
 
+/* ---- rotating headline word ------------------------------------------------ */
+.mp-hero .rot { display: inline-block; height: 1.04em; overflow: hidden; vertical-align: bottom; }
+.mp-hero .rl { display: flex; flex-direction: column; animation: mp-rot 13s cubic-bezier(.7, 0, .2, 1) infinite; }
+.mp-hero .rl span { display: block; height: 1.04em; line-height: 1.04em; padding-right: .06em;
+  background: linear-gradient(100deg, var(--lilac) 10%, var(--pink) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes mp-rot {
+  0%, 16%   { transform: translateY(0); }
+  20%, 36%  { transform: translateY(-1.04em); }
+  40%, 56%  { transform: translateY(-2.08em); }
+  60%, 76%  { transform: translateY(-3.12em); }
+  80%, 96%  { transform: translateY(-4.16em); }
+  100%      { transform: translateY(-5.20em); }
+}
+.mp-top .live { display: inline-flex; align-items: center; gap: .45rem; margin-left: .6rem; font-size: .85rem; color: var(--mint); }
+.mp-top .live i { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+.mp-top .live i::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--mint);
+  animation: mp-ping 2s ease-out infinite; }
+@keyframes mp-ping { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .mp-hero .u path { stroke-dashoffset: 0; }
@@ -305,7 +324,7 @@ def topbar(openai_on: bool, did_on: bool) -> None:
         return f'<span class="mp-pill"><i class="{"on" if on else ""}"></i>{label}{"" if on else " off"}</span>'
     st.markdown(
         f'<div class="mp-top"><span class="logo">{logo("top")}</span><span class="name">Presently</span>'
-        f'<span class="ver">Studio</span><span class="pills">{pill(openai_on, "AI scripts")}{pill(did_on, "Lip sync")}'
+        f'<span class="ver">Studio</span><span class="live"><i></i>Online</span><span class="pills">{pill(openai_on, "AI scripts")}{pill(did_on, "Lip sync")}'
         '<span class="mp-pill"><i class="on"></i>Free voice</span></span></div>',
         unsafe_allow_html=True,
     )
@@ -318,7 +337,7 @@ def hero() -> None:
         f"""
 <div class="mp-hero">
   <div>
-    <h1><span class="l">Your deck,</span> <span class="l">presented <span class="u">by you.<svg viewBox="0 0 300 16" preserveAspectRatio="none">
+    <h1><span class="l">Your <span class="rot" aria-label="deck"><span class="rl"><span>deck,</span><span>thesis,</span><span>pitch,</span><span>lecture,</span><span>report,</span><span>deck,</span></span></span></span> <span class="l">presented <span class="u">by you.<svg viewBox="0 0 300 16" preserveAspectRatio="none">
       <defs><linearGradient id="mpgrad" x1="0" x2="1"><stop offset="0" stop-color="#BBA9FF"/><stop offset="1" stop-color="#FFB0D0"/></linearGradient></defs>
       <path d="M2 10 Q 20 2, 38 10 T 74 10 T 110 10 T 146 10 T 182 10 T 218 10 T 254 10 T 298 10"/></svg></span></span></h1>
     <p class="sub">Upload your slides and one photo. Check the script for each slide, and get back a <mark>video of you presenting it</mark>.</p>
