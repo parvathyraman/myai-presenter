@@ -175,4 +175,21 @@ def test_app_opens_without_password():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file("../app.py", default_timeout=60).run()
     assert not at.exception
-    assert any("Upload your deck" in m.value for m in at.markdown)
+    assert any("Add your deck" in m.value for m in at.markdown)
+
+
+def test_recording_is_cleaned(tmp_path):
+    import subprocess
+    from myai_presenter.tts import clean_recording
+    raw = tmp_path / "raw.wav"
+    # 1 s silence + 2 s tone + 1 s silence, quiet
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=2",
+                    "-af", "volume=0.6,adelay=1000,apad=pad_dur=1", str(raw)], check=True)
+    out = clean_recording(raw, tmp_path / "own.mp3")
+    info = probe(out)
+    assert out.exists() and info["has_audio"] and 1.5 < info["duration"] < 3.6
+    # a near-silent recording is kept whole instead of being trimmed to nothing
+    quiet = tmp_path / "quiet.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=2",
+                    "-af", "volume=0.01", str(quiet)], check=True)
+    assert probe(clean_recording(quiet, tmp_path / "q.mp3"))["duration"] > 1.5

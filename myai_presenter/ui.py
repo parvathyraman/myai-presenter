@@ -84,8 +84,7 @@ mark { background: none; color: var(--ink); box-shadow: inset 0 -.42em 0 rgba(25
   background: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1.2px) 0 0 / 22px 22px; }
 
 /* ---- top bar ------------------------------------------------------------- */
-.mp-top { display: flex; align-items: center; gap: .9rem; padding: .65rem .8rem .65rem .7rem; margin-bottom: 1.6rem;
-  border-radius: 18px; background: rgba(33, 28, 58, .72); border: 1px solid var(--line); backdrop-filter: blur(14px); }
+.mp-top { display: flex; align-items: center; gap: .9rem; padding: .4rem 0; margin: 0; }
 .mp-top .logo { width: 40px; height: 40px; display: block; filter: drop-shadow(0 6px 14px rgba(187,169,255,.35)); }
 .mp-top .logo svg { width: 100%; height: 100%; display: block; }
 .mp-top .name { color: var(--ink); font-weight: 600; font-size: 1.05rem; }
@@ -255,7 +254,64 @@ hr { border-color: var(--line) !important; }
   animation: mp-ping 2s ease-out infinite; }
 @keyframes mp-ping { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }
 
+/* ---- next-step banner + checklist ------------------------------------------------ */
+.mp-next { display: flex; align-items: center; gap: .85rem; margin: 0 0 1.4rem; padding: .9rem 1.1rem;
+  border-radius: 16px; background: rgba(255, 176, 208, .10); border: 1px solid rgba(255, 176, 208, .35); }
+.mp-next.done { background: rgba(159, 227, 203, .10); border-color: rgba(159, 227, 203, .40); }
+.mp-next .tag { flex: none; font-size: .8rem; font-weight: 700; padding: .3rem .65rem; border-radius: 999px;
+  color: var(--on-accent); background: var(--pink); }
+.mp-next.done .tag { background: var(--mint); }
+.mp-next p { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.5; }
+.mp-next p strong { color: var(--ink); }
+.mp-check { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 .9rem; }
+.mp-check span { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; padding: .35rem .7rem;
+  border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: rgba(42, 36, 72, .6); }
+.mp-check span.ok { color: var(--ink); border-color: rgba(159, 227, 203, .45); }
+.mp-check span b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: .7rem;
+  background: var(--card2); color: var(--muted); border: 1px solid var(--line2); }
+.mp-check span.ok b { background: var(--mint); color: var(--on-accent); border-color: transparent; }
+[data-testid="stAudioInput"] { border-radius: 14px; }
+
+/* ---- phones -------------------------------------------------------------------------- */
+@media (max-width: 640px) {__PHONE__}
+
+/* ---- logo animation: a pop on load, then the voice bars "speak" ------------------- */
+.mp-top .logo { animation: mp-pop .9s cubic-bezier(.3, 1.6, .5, 1) both; }
+.mp-top .logo svg .vb path { transform-box: fill-box; transform-origin: center; animation: mp-talk 1.1s ease-in-out infinite; }
+.mp-top .logo svg .vb path:nth-child(2) { animation-delay: -.25s; animation-duration: .9s; }
+.mp-top .logo svg .vb path:nth-child(3) { animation-delay: -.5s; animation-duration: 1.25s; }
+.mp-top .logo svg .vb path:nth-child(4) { animation-delay: -.15s; animation-duration: .95s; }
+.mp-top .logo svg .vb path:nth-child(5) { animation-delay: -.7s; }
+.mp-top .logo:hover { animation: mp-wiggle .6s ease; }
+@keyframes mp-pop { 0% { transform: scale(.4) rotate(-14deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes mp-talk { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1.15); } }
+@keyframes mp-wiggle { 0%, 100% { transform: none; } 30% { transform: rotate(-8deg) scale(1.08); } 65% { transform: rotate(6deg); } }
+
+/* ---- slim progress tracker (replaces the three step cards + banner) --------------- */
+.mp-track { margin: 0 0 1.4rem; padding: .9rem 1.1rem; border-radius: 18px; background: rgba(33, 28, 58, .72);
+  border: 1px solid var(--line); backdrop-filter: blur(10px); }
+.mp-track ol { display: flex; align-items: center; gap: .5rem; list-style: none; margin: 0 0 .7rem; padding: 0; }
+.mp-track li { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .92rem; font-weight: 500; margin: 0; }
+.mp-track li b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: .8rem;
+  border: 1px solid var(--line2); background: var(--card2); color: var(--soft); }
+.mp-track li.active { color: var(--ink); }
+.mp-track li.active b { background: var(--lilac); color: var(--on-accent); border-color: transparent;
+  box-shadow: 0 0 0 4px rgba(187, 169, 255, .18); }
+.mp-track li.done b { background: var(--mint); color: var(--on-accent); border-color: transparent; }
+.mp-track li.done { color: var(--soft); }
+.mp-track .sep { flex: 1; height: 2px; min-width: 14px; border-radius: 2px; background: var(--line2); }
+.mp-track .sep.done { background: linear-gradient(90deg, var(--mint), var(--lilac)); }
+.mp-track p { margin: 0; color: var(--soft); font-size: .98rem; line-height: 1.5; }
+.mp-track p strong { color: var(--ink); font-weight: 600; }
+.mp-track.finished { border-color: rgba(159, 227, 203, .4); }
+
+/* view switcher sits on the right of the top bar */
+.st-key-mp_view [data-testid="stButtonGroup"] { justify-content: flex-end; }
+.st-key-mp_view { margin-top: .15rem; }
+@media (max-width: 640px) { .st-key-mp_view { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .mp-top .logo, .mp-top .logo svg .vb path { animation: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .mp-hero .u path { stroke-dashoffset: 0; }
 }
@@ -267,6 +323,24 @@ hr { border-color: var(--line) !important; }
 </style>
 """
 
+PHONE_RULES = """
+  [data-testid="stMainBlockContainer"], .block-container { padding-left: .9rem !important; padding-right: .9rem !important; padding-top: 1rem !important; }
+  .mp-top { flex-wrap: wrap; gap: .6rem; }
+  .mp-top .pills { margin-left: 0; width: 100%; }
+  .mp-top .live { margin-left: auto; }
+  .mp-hero { gap: 1.4rem; margin-bottom: 1.4rem; }
+  .mp-hero h1 { font-size: 2.7rem !important; }
+  .mp-hero p.sub { font-size: 1rem; }
+  .mp-hero .facts { gap: 1rem; flex-wrap: wrap; }
+  .mp-live { display: none; }
+  .mp-sc { padding: .8rem .9rem; }
+  .mp-sec { flex-wrap: wrap; gap: .5rem; }
+  .mp-sec h3 { font-size: 1.6rem !important; }
+  .mp-sec .meta { margin-left: 0; }
+  .stButton > button, .stDownloadButton > button { width: 100%; min-height: 48px; }
+  [data-testid="stVerticalBlockBorderWrapper"] { padding: .2rem !important; }"""
+CSS = CSS.replace("__PHONE__", PHONE_RULES)
+
 ICON_MIC = ('<svg viewBox="0 0 32 32"><rect x="12" y="4" width="8" height="15" rx="4" fill="none" stroke="currentColor" '
             'stroke-width="2.4"/><path d="M8 15a8 8 0 0 0 16 0M16 23v5" fill="none" stroke="currentColor" stroke-width="2.4" '
             'stroke-linecap="round"/></svg>')
@@ -275,7 +349,7 @@ ICON_SLIDES = ('<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="16
                'stroke-linecap="round"/></svg>')
 ICON_FILM = ('<svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="4" fill="none" stroke="currentColor" '
              'stroke-width="2.2"/><path d="M14 12.5v7l6-3.5z" fill="currentColor"/></svg>')
-LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="pl{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BBA9FF"/><stop offset="1" stop-color="#FFB0D0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#pl{uid})"/><rect x="10" y="14" width="44" height="30" rx="8" fill="none" stroke="#1A1530" stroke-width="4.5"/><path d="M20 44 L18 54 L30 44" fill="#1A1530" stroke="#1A1530" stroke-width="3" stroke-linejoin="round"/><path d="M22 29v0M28 24v10M34 21v16M40 25v8M46 28v2" stroke="#1A1530" stroke-width="4.5" stroke-linecap="round"/></svg>'
+LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="pl{uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BBA9FF"/><stop offset="1" stop-color="#FFB0D0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#pl{uid})"/><rect x="10" y="14" width="44" height="30" rx="8" fill="none" stroke="#1A1530" stroke-width="4.5"/><path d="M20 44 L18 54 L30 44" fill="#1A1530" stroke="#1A1530" stroke-width="3" stroke-linejoin="round"/><g class="vb" stroke="#1A1530" stroke-width="4.5" stroke-linecap="round"><path d="M22 27v4"/><path d="M28 24v10"/><path d="M34 21v16"/><path d="M40 25v8"/><path d="M46 27v4"/></g></svg>'
 
 
 def logo(uid: str = 'a') -> str:
@@ -320,13 +394,10 @@ def inject_css() -> None:
     )
 
 
-def topbar(openai_on: bool, did_on: bool) -> None:
-    def pill(on, label):
-        return f'<span class="mp-pill"><i class="{"on" if on else ""}"></i>{label}{"" if on else " off"}</span>'
+def topbar() -> None:
     st.markdown(
-        f'<div class="mp-top"><span class="logo">{logo("top")}</span><span class="name">Presently</span>'
-        f'<span class="ver">Studio</span><span class="live"><i></i>Online</span><span class="pills">{pill(openai_on, "AI scripts")}{pill(did_on, "Lip sync")}'
-        '<span class="mp-pill"><i class="on"></i>Free voice</span></span></div>',
+        f'<div class="mp-top"><span class="logo" title="Presently">{logo("top")}</span><span class="name">Presently</span>'
+        '<span class="live"><i></i>Online</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -341,9 +412,7 @@ def hero() -> None:
     <h1><span class="l">Your <span class="rot" aria-label="deck"><span class="rl"><span>deck,</span><span>thesis,</span><span>pitch,</span><span>lecture,</span><span>report,</span><span>deck,</span></span></span></span> <span class="l">presented <span class="u">by you.<svg viewBox="0 0 300 16" preserveAspectRatio="none">
       <defs><linearGradient id="mpgrad" x1="0" x2="1"><stop offset="0" stop-color="#BBA9FF"/><stop offset="1" stop-color="#FFB0D0"/></linearGradient></defs>
       <path d="M2 10 Q 20 2, 38 10 T 74 10 T 110 10 T 146 10 T 182 10 T 218 10 T 254 10 T 298 10"/></svg></span></span></h1>
-    <p class="sub">Upload your slides and one photo. Check the script for each slide, and get back a <mark>video of you presenting it</mark>.</p>
-    <div class="facts"><div><b>3 steps</b><span>upload, check, render</span></div><div><b>No camera</b><span>one photo is enough</span></div>
-      <div><b>You approve</b><span>every word first</span></div></div>
+    <p class="sub">Add your slides and one photo. Get back a <mark>video of you presenting them</mark>.</p>
   </div>
   <div class="mp-live" aria-hidden="true">
     <div class="bar"><span class="rec"></span>Presenting slide 2 of 6<span class="t">00:41</span></div>
@@ -390,8 +459,9 @@ def summary(rows: list[tuple[str, str]], approved: int, total: int) -> None:
     items = "".join(f"<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>" for k, v in rows)
     st.markdown(
         f'<div class="mp-sum"><h4>Your project</h4><dl>{items}</dl>'
-        f'<div class="meter"><i style="width:{pct}%"></i></div>'
-        f'<div class="ml"><span>Scripts approved</span><span>{approved} of {total}</span></div></div>',
+        + (f'<div class="meter"><i style="width:{pct}%"></i></div>'
+           f'<div class="ml"><span>Scripts approved</span><span>{approved} of {total}</span></div>' if total else "")
+        + "</div>",
         unsafe_allow_html=True,
     )
 
@@ -399,3 +469,54 @@ def summary(rows: list[tuple[str, str]], approved: int, total: int) -> None:
 def sidebar_header() -> None:
     st.markdown('<p class="mp-side-title">Settings</p><p class="mp-side-sub">Your presenter, voice and video look.</p>',
                 unsafe_allow_html=True)
+
+
+def next_step(text: str, done: bool = False) -> None:
+    parts = html.escape(text).split("**")
+    body = "".join(f"<strong>{p}</strong>" if i % 2 else p for i, p in enumerate(parts))
+    st.markdown(f'<div class="mp-next {"done" if done else ""}"><span class="tag">{"Done" if done else "Next step"}</span>'
+                f"<p>{body}</p></div>", unsafe_allow_html=True)
+
+
+def checklist(items: list[tuple[str, bool]]) -> None:
+    spans = "".join(f'<span class="{"ok" if ok else ""}"><b>{"✓" if ok else ""}</b>{html.escape(label)}</span>'
+                    for label, ok in items)
+    st.markdown(f'<div class="mp-check">{spans}</div>', unsafe_allow_html=True)
+
+
+def tracker(current: int, done: list[bool], text: str) -> None:
+    """One slim box: where you are (Upload / Script / Video) and exactly what to do next."""
+    items = []
+    for i, label in enumerate(["Upload", "Script", "Video"]):
+        cls = "done" if done[i] else ("active" if i == current else "")
+        items.append(f'<li class="{cls}"><b>{"✓" if done[i] else i + 1}</b>{label}</li>')
+        if i < 2:
+            items.append(f'<span class="sep {"done" if done[i] else ""}"></span>')
+    parts = html.escape(text).split("**")
+    body = "".join(f"<strong>{p}</strong>" if i % 2 else p for i, p in enumerate(parts))
+    st.markdown(f'<div class="mp-track {"finished" if all(done) else ""}"><ol>{"".join(items)}</ol><p>{body}</p></div>',
+                unsafe_allow_html=True)
+
+
+VIEW_CSS = {
+    "Tablet": """[data-testid="stMainBlockContainer"], .block-container { max-width: 820px !important; }""",
+    "Phone": """[data-testid="stMainBlockContainer"], .block-container { max-width: 430px !important; }
+  [data-testid="stHorizontalBlock"] { flex-direction: column !important; gap: .8rem !important; }
+  [data-testid="stColumn"] { width: 100% !important; flex: 1 1 100% !important; min-width: 100% !important; }
+  .st-key-mp_view [data-testid="stButtonGroup"] { justify-content: flex-start; }
+  .mp-hero { grid-template-columns: 1fr !important; }
+""",
+}
+
+
+def apply_view(view: str) -> None:
+    """Preview the app at tablet or phone width (laptop = full width; real phones adapt on their own)."""
+    if view not in VIEW_CSS:
+        return
+    frame = ("[data-testid=\"stMainBlockContainer\"], .block-container { margin: 1rem auto !important; "
+             "border: 1px solid rgba(187,169,255,.28); border-radius: 28px; background: rgba(21,18,42,.55); "
+             "box-shadow: 0 30px 80px rgba(0,0,0,.45); transition: max-width .35s ease; }")
+    css = VIEW_CSS[view] + frame + (PHONE_RULES if view == "Phone" else "")
+    st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+
+TOP_FLAT = ".mp-top { background: none !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; padding-left: 0 !important; margin-bottom: 0 !important; }"
