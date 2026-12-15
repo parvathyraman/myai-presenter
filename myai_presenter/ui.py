@@ -1,11 +1,11 @@
-"""Visual styling for the Streamlit app: a dark 'stage' theme.
+"""Visual styling for the Streamlit app: navy and gold.
 
 Palette
-  night    #121129  page background (a stage in the dark)
-  velvet   #1C1A3A  panels, inputs
-  iris     #8B7CFF  accent: buttons, focus, progress
-  spot     #FFC857  spotlight gold, used only in the hero beam
-  lavender #CFCBEA  body text
+  navy     #0E1726  page background
+  panel    #16223A  panels, inputs
+  gold     #C9A45C  accent: buttons, focus, progress, spotlight
+  ivory    #F3EEE3  headings
+  mist     #C9D1DE  body text
 Type: Instrument Serif (headings), Inter Tight (body). Both are bundled in
 static/fonts (SIL Open Font License) so they load without Google Fonts.
 """
@@ -26,16 +26,17 @@ CSS = """
   src: url('app/static/fonts/InterTight-Variable.woff2') format('woff2'); }
 
 :root {
-  --night: #121129;
-  --velvet: #1C1A3A;
-  --velvet-2: #252250;
-  --line: rgba(207, 203, 234, 0.14);
-  --iris: #8B7CFF;
-  --iris-deep: #6A58F0;
-  --spot: #FFC857;
-  --lavender: #CFCBEA;
-  --white: #F7F5FF;
-  --muted: #9C97C4;
+  --night: #0E1726;
+  --velvet: #16223A;
+  --velvet-2: #1D2B47;
+  --line: rgba(220, 228, 240, 0.10);
+  --iris: #C9A45C;
+  --iris-deep: #B48D45;
+  --on-accent: #0E1726;
+  --spot: #C9A45C;
+  --lavender: #C9D1DE;
+  --white: #F3EEE3;
+  --muted: #8D98AB;
 }
 
 /* ---- base ---------------------------------------------------------------- */
@@ -45,7 +46,7 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"],
 }
 [data-testid="stAppViewContainer"] {
   background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(139, 124, 255, 0.16), transparent 60%),
+    radial-gradient(1200px 600px at 50% -10%, rgba(201, 164, 92, 0.18), transparent 60%),
     var(--night);
   color: var(--lavender);
 }
@@ -60,7 +61,7 @@ h1, h2, h3, h4 {
 p, li, label, [data-testid="stCaptionContainer"] { color: var(--lavender); }
 [data-testid="stCaptionContainer"] { color: var(--muted) !important; }
 a { color: var(--iris) !important; }
-::selection { background: rgba(139, 124, 255, 0.45); color: var(--white); }
+::selection { background: rgba(201, 164, 92, 0.40); color: var(--white); }
 
 /* ---- hero: the one orchestrated moment ---------------------------------- */
 .mp-hero {
@@ -69,7 +70,7 @@ a { color: var(--iris) !important; }
   padding: 3.2rem 2.6rem 2.8rem;
   margin-bottom: 2.4rem;
   border-radius: 28px;
-  background: linear-gradient(180deg, #1A1840 0%, #141231 100%);
+  background: linear-gradient(180deg, #142036 0%, #0E1726 100%);
   border: 1px solid var(--line);
 }
 .mp-hero .beam {
@@ -78,7 +79,7 @@ a { color: var(--iris) !important; }
   left: 8%;
   width: 46%;
   height: 190%;
-  background: linear-gradient(180deg, rgba(255, 200, 87, 0.30), rgba(255, 200, 87, 0.05) 55%, transparent 80%);
+  background: linear-gradient(180deg, rgba(201, 164, 92, 0.24), rgba(201, 164, 92, 0.04) 55%, transparent 80%);
   clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
   filter: blur(18px);
   transform-origin: 50% 0;
@@ -92,7 +93,7 @@ a { color: var(--iris) !important; }
   width: 54%;
   height: 120px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 200, 87, 0.22), transparent);
+  background: radial-gradient(closest-side, rgba(201, 164, 92, 0.18), transparent);
   animation: mp-pool 2.4s ease-out both;
   pointer-events: none;
 }
@@ -161,11 +162,12 @@ a { color: var(--iris) !important; }
   border: 1px solid var(--line);
 }
 .mp-step.active .n {
-  background: linear-gradient(135deg, var(--iris), var(--iris-deep));
+  color: var(--on-accent);
+  background: linear-gradient(135deg, #D4B26C, var(--iris-deep));
   border-color: transparent;
-  box-shadow: 0 0 0 6px rgba(139, 124, 255, 0.16);
+  box-shadow: 0 0 0 6px rgba(201, 164, 92, 0.18);
 }
-.mp-step.done .n { background: #2B6E55; border-color: transparent; }
+.mp-step.done .n { background: #2F6B57; border-color: transparent; }
 .mp-step h3 { margin: 0 0 .15rem !important; padding: 0 !important; font-size: 2.1rem !important; line-height: 1.1 !important; }
 .mp-step p { margin: 0; color: var(--muted); }
 .mp-step > div { padding-top: .1rem; }
@@ -173,13 +175,13 @@ a { color: var(--iris) !important; }
 /* ---- inputs ------------------------------------------------------------------ */
 [data-testid="stFileUploaderDropzone"] {
   background: var(--velvet) !important;
-  border: 1.5px dashed rgba(139, 124, 255, 0.45) !important;
+  border: 1.5px dashed rgba(201, 164, 92, 0.40) !important;
   border-radius: 18px !important;
   transition: border-color .2s ease, background .2s ease;
 }
 [data-testid="stFileUploaderDropzone"]:hover {
   border-color: var(--iris) !important;
-  background: #211E46 !important;
+  background: #1A2843 !important;
 }
 textarea, input[type="text"], input[type="password"], [data-baseweb="select"] > div {
   background: var(--velvet) !important;
@@ -188,7 +190,7 @@ textarea, input[type="text"], input[type="password"], [data-baseweb="select"] > 
   border-color: var(--line) !important;
 }
 textarea { line-height: 1.6 !important; font-size: 1rem !important; }
-textarea:focus, input:focus { border-color: var(--iris) !important; box-shadow: 0 0 0 3px rgba(139, 124, 255, .25) !important; }
+textarea:focus, input:focus { border-color: var(--iris) !important; box-shadow: 0 0 0 3px rgba(201, 164, 92, .25) !important; }
 [data-testid="stExpander"] details {
   background: var(--velvet);
   border: 1px solid var(--line) !important;
@@ -205,24 +207,26 @@ textarea:focus, input:focus { border-color: var(--iris) !important; box-shadow: 
   color: var(--white) !important;
   transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
 }
-.stButton > button:hover { background: #2E2A60 !important; }
+.stButton > button:hover { background: #243556 !important; }
+.stButton > button[kind="primary"] *, .stDownloadButton > button * { color: var(--on-accent) !important; font-weight: 600 !important; }
 .stButton > button[kind="primary"], .stDownloadButton > button {
-  background: linear-gradient(135deg, var(--iris), var(--iris-deep)) !important;
+  background: linear-gradient(135deg, #D4B26C, var(--iris-deep)) !important;
+  color: var(--on-accent) !important;
   border-color: transparent !important;
-  box-shadow: 0 8px 26px -10px rgba(139, 124, 255, .8);
+  box-shadow: 0 8px 26px -10px rgba(201, 164, 92, .55);
 }
 .stButton > button[kind="primary"]:hover, .stDownloadButton > button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 32px -10px rgba(139, 124, 255, 1);
+  box-shadow: 0 12px 32px -10px rgba(201, 164, 92, .8);
 }
 .stButton > button:active { transform: translateY(1px) scale(.98); }
 .stButton > button:disabled { opacity: .4; box-shadow: none !important; }
-button:focus-visible { outline: 2px solid var(--spot) !important; outline-offset: 3px; }
+button:focus-visible { outline: 2px solid var(--white) !important; outline-offset: 3px; }
 
 /* ---- slide rows, progress, alerts ---------------------------------------- */
 [data-testid="stImage"] img { border-radius: 14px; border: 1px solid var(--line); }
 [data-testid="stProgress"] div[role="progressbar"] > div > div {
-  background: linear-gradient(90deg, var(--iris-deep), var(--iris), #B9AEFF) !important;
+  background: linear-gradient(90deg, var(--iris-deep), var(--iris), #E3C98F) !important;
 }
 [data-testid="stAlert"] > div {
   border-radius: 14px !important;
@@ -235,11 +239,11 @@ button:focus-visible { outline: 2px solid var(--spot) !important; outline-offset
 [data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) > div { border-left-color: var(--spot) !important; }
 [data-testid="stAlert"]:has([data-testid="stAlertContentError"]) > div { border-left-color: #FF6B8B !important; }
 hr { border-color: var(--line) !important; }
-[data-testid="stVideo"] video, video { border-radius: 20px; box-shadow: 0 30px 80px -30px rgba(139,124,255,.6); }
+[data-testid="stVideo"] video, video { border-radius: 20px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.55); }
 
 /* ---- sidebar --------------------------------------------------------------------- */
 [data-testid="stSidebar"] {
-  background: #17153A;
+  background: #0B1320;
   border-right: 1px solid var(--line);
 }
 [data-testid="stSidebar"] h2 { font-size: 1.9rem !important; }

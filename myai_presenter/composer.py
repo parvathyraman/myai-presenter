@@ -50,11 +50,11 @@ def _font(size):
 
 
 STYLES = {
-    # background top/bottom, ring, label background, glow colour, shadow strength
-    "stage": dict(top=(30, 27, 66), bottom=(14, 13, 34), ring=(139, 124, 255), label=(106, 88, 240),
-                  glow=(139, 124, 255), shadow=170),
-    "light": dict(top=(240, 242, 247), bottom=(228, 232, 240), ring=(255, 255, 255), label=(0, 0, 0),
-                  glow=None, shadow=110),
+    # background top/bottom, ring, label colours, glow colour/strength, shadow strength
+    "stage": dict(top=(22, 34, 56), bottom=(12, 20, 34), ring=(201, 164, 92), label=(201, 164, 92),
+                  label_text=(14, 23, 38), glow=(120, 150, 200), glow_alpha=60, shadow=170),
+    "light": dict(top=(240, 242, 247), bottom=(228, 232, 240), ring=(255, 255, 255), label=(14, 23, 38),
+                  label_text=(255, 255, 255), glow=None, glow_alpha=0, shadow=110),
 }
 
 
@@ -78,7 +78,7 @@ def make_background(slide_png: Path, out_png: Path, *, position: str, size: int,
         if sty["glow"]:  # soft spotlight behind the presenter, painted before the slide
             glow = Image.new("L", (W, H), 0)
             pad = int(size * 0.45)
-            ImageDraw.Draw(glow).ellipse([x - pad, y - pad, x + size + pad, y + size + pad], fill=120)
+            ImageDraw.Draw(glow).ellipse([x - pad, y - pad, x + size + pad, y + size + pad], fill=sty["glow_alpha"])
             canvas.paste(sty["glow"], (0, 0), glow.filter(ImageFilter.GaussianBlur(70)))
         sw = W - size - 3 * margin
         small = src.resize((sw, round(sw * 9 / 16)), Image.LANCZOS)
@@ -110,7 +110,7 @@ def make_background(slide_png: Path, out_png: Path, *, position: str, size: int,
         lx = x + (size - tw) / 2
         ly = y - ring - 40 if ("bottom" in position and layout != "sidebar") else y + size + ring + 16
         d.rounded_rectangle([lx - 14, ly - 6, lx + tw + 14, ly + 30], 16, fill=sty["label"])
-        d.text((lx, ly), label, font=f, fill="white")
+        d.text((lx, ly), label, font=f, fill=sty["label_text"])
 
     canvas.save(out_png)
     return out_png

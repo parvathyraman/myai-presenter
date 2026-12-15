@@ -4,10 +4,10 @@ enableStaticServing = true
 
 [theme]
 base = "dark"
-primaryColor = "#8B7CFF"
-backgroundColor = "#121129"
-secondaryBackgroundColor = "#1C1A3A"
-textColor = "#CFCBEA"
+primaryColor = "#C9A45C"
+backgroundColor = "#0E1726"
+secondaryBackgroundColor = "#16223A"
+textColor = "#C9D1DE"
 
 [client]
 toolbarMode = "minimal"
