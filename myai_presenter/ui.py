@@ -52,6 +52,7 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"],
 }
 [data-testid="stAppViewContainer"] { background: var(--plum); color: var(--soft); }
 [data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] { display: none !important; }
 [data-testid="stMain"] { position: relative; z-index: 1; background: transparent; }
 [data-testid="stMainBlockContainer"], .block-container { max-width: 1180px; padding-top: 2rem; }
 h1, h2, h3, h4 {
