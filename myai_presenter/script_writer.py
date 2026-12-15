@@ -88,7 +88,11 @@ def write_slide_script(
 
 def fallback_script(slide: SlideContent, total: int) -> str:
     """Offline draft built from the slide text, used when no OpenAI key is set.
-    It is deliberately plain: it is a starting point for the presenter to edit."""
+    It is deliberately plain: it is a starting point for the presenter to edit.
+    Speaker notes written as narration (full sentences) are used as they are."""
+    notes = " ".join(slide.notes.split())
+    if len(notes.split()) >= 12 and notes.rstrip().endswith((".", "!", "?")):
+        return notes
     lines = []
     if slide.index == 1:
         lines.append(f"Hello everyone. Today I'm going to talk about {slide.title or 'this topic'}.")
