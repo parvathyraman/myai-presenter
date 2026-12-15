@@ -1,0 +1,4 @@
+ffmpeg
+libreoffice-impress
+fonts-dejavu-core
+fonts-liberation

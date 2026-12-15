@@ -1,0 +1,19 @@
+# secrets
+.env
+
+# generated projects, videos, personal media
+workspace/
+samples/
+*.mp4
+*.mp3
+*.wav
+*.m4a
+photo.*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.streamlit/secrets.toml
