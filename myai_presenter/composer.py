@@ -51,8 +51,8 @@ def _font(size):
 
 STYLES = {
     # background top/bottom, ring, label colours, glow colour/strength, shadow strength
-    "stage": dict(top=(22, 34, 56), bottom=(12, 20, 34), ring=(201, 164, 92), label=(201, 164, 92),
-                  label_text=(14, 23, 38), glow=(120, 150, 200), glow_alpha=60, shadow=170),
+    "stage": dict(top=(38, 31, 68), bottom=(21, 18, 42), ring=(187, 169, 255), label=(255, 176, 208),
+                  label_text=(26, 21, 48), glow=(156, 134, 255), glow_alpha=70, shadow=170),
     "light": dict(top=(240, 242, 247), bottom=(228, 232, 240), ring=(255, 255, 255), label=(14, 23, 38),
                   label_text=(255, 255, 255), glow=None, glow_alpha=0, shadow=110),
 }

@@ -1,4 +1,8 @@
-# 🎤 MyAI Presenter
+# Presently
+
+<img src="static/logo.svg" width="72" alt="Presently logo">
+
+**Your deck, presented by you.** (Project name: MyAI Presenter)
 
 Turn a PowerPoint deck and one photo of yourself into a narrated presentation video, with your photo animated as a talking presenter beside the slides.
 
