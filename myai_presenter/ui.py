@@ -6,7 +6,8 @@ Palette
   iris     #8B7CFF  accent: buttons, focus, progress
   spot     #FFC857  spotlight gold, used only in the hero beam
   lavender #CFCBEA  body text
-Type: Bricolage Grotesque (headings), Figtree (body)
+Type: Instrument Serif (headings), Inter Tight (body). Both are bundled in
+static/fonts (SIL Open Font License) so they load without Google Fonts.
 """
 
 from __future__ import annotations
@@ -17,7 +18,12 @@ import streamlit as st
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap');
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('app/static/fonts/InstrumentSerif-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url('app/static/fonts/InstrumentSerif-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('app/static/fonts/InterTight-Variable.woff2') format('woff2'); }
 
 :root {
   --night: #121129;
@@ -35,7 +41,7 @@ CSS = """
 /* ---- base ---------------------------------------------------------------- */
 html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"],
 .stMarkdown, p, label, input, textarea, button, li {
-  font-family: 'Figtree', system-ui, sans-serif !important;
+  font-family: 'Inter Tight', system-ui, sans-serif !important;
 }
 [data-testid="stAppViewContainer"] {
   background:
@@ -46,9 +52,10 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"],
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stMainBlockContainer"], .block-container { max-width: 1120px; padding-top: 2.5rem; }
 h1, h2, h3, h4 {
-  font-family: 'Bricolage Grotesque', 'Figtree', sans-serif !important;
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-weight: 400 !important;
   color: var(--white) !important;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 p, li, label, [data-testid="stCaptionContainer"] { color: var(--lavender); }
 [data-testid="stCaptionContainer"] { color: var(--muted) !important; }
@@ -107,10 +114,11 @@ a { color: var(--iris) !important; }
 .mp-hero h1 {
   position: relative;
   margin: 0;
-  font-size: clamp(2.6rem, 6vw, 4.6rem) !important;
-  line-height: 1.02 !important;
-  font-weight: 800 !important;
-  max-width: 13ch;
+  font-size: clamp(3.2rem, 7.4vw, 5.8rem) !important;
+  line-height: .98 !important;
+  font-weight: 400 !important;
+  max-width: none;
+  text-wrap: balance;
   animation: mp-lit 2.4s ease-out both;
 }
 .mp-hero p.sub {
@@ -122,6 +130,9 @@ a { color: var(--iris) !important; }
   color: var(--lavender);
   animation: mp-lit 2.4s .25s ease-out both;
 }
+.mp-hero h1 span.l { display: block; }
+@media (min-width: 641px) { .mp-hero h1 span.l { white-space: nowrap; } }
+.mp-hero h1 a, .mp-hero h1 [data-testid="stHeaderActionElements"] { display: none !important; }
 @keyframes mp-sweep {
   0%   { transform: rotate(-38deg); opacity: 0; }
   30%  { opacity: 1; }
@@ -142,9 +153,9 @@ a { color: var(--iris) !important; }
   display: grid; place-items: center;
   width: 2.6rem; height: 2.6rem;
   border-radius: 50%;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-family: 'Inter Tight', sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
   color: var(--white);
   background: var(--velvet-2);
   border: 1px solid var(--line);
@@ -155,7 +166,7 @@ a { color: var(--iris) !important; }
   box-shadow: 0 0 0 6px rgba(139, 124, 255, 0.16);
 }
 .mp-step.done .n { background: #2B6E55; border-color: transparent; }
-.mp-step h3 { margin: .15rem 0 .2rem !important; font-size: 1.55rem !important; font-weight: 700 !important; }
+.mp-step h3 { margin: 0 0 .15rem !important; padding: 0 !important; font-size: 2.1rem !important; line-height: 1.1 !important; }
 .mp-step p { margin: 0; color: var(--muted); }
 .mp-step > div { padding-top: .1rem; }
 
@@ -231,11 +242,12 @@ hr { border-color: var(--line) !important; }
   background: #17153A;
   border-right: 1px solid var(--line);
 }
-[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { font-size: 1.15rem !important; }
+[data-testid="stSidebar"] h2 { font-size: 1.9rem !important; }
+[data-testid="stSidebar"] h3 { font-size: 1.45rem !important; }
 
 /* ---- password screen ---------------------------------------------------------------- */
 .mp-gate { max-width: 420px; margin: 12vh auto 1.5rem; text-align: center; }
-.mp-gate h1 { font-size: 2.6rem !important; font-weight: 800 !important; margin-bottom: .4rem; }
+.mp-gate h1 { font-size: 3.6rem !important; margin-bottom: .4rem; }
 .mp-gate p { color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -258,7 +270,7 @@ def hero() -> None:
 <div class="mp-hero">
   <div class="beam"></div><div class="pool"></div>
   <p class="brand"><i></i>MyAI Presenter</p>
-  <h1>Your deck, presented by you.</h1>
+  <h1><span class="l">Your deck,</span> <span class="l">presented by you.</span></h1>
   <p class="sub">Upload your slides and one photo. Check the script for each slide, and get back a video of you presenting it.</p>
 </div>
 """,
