@@ -1,6 +1,5 @@
 """Extract the text content of every slide in a .pptx file."""
 
-from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from pathlib import Path

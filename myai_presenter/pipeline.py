@@ -10,7 +10,6 @@ workspace/<project_id>/
     presentation.mp4
 """
 
-from __future__ import annotations
 
 import hashlib
 import json

@@ -4,7 +4,6 @@ Locally, put keys in .env. On Streamlit Community Cloud, put them in the app's
 Settings -> Secrets box (same names). Keys are never stored in the code.
 """
 
-from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
