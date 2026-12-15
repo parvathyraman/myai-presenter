@@ -26,6 +26,8 @@ from .script_writer import write_all_scripts
 from .slide_renderer import render_slides
 from .tts import synthesize_free, synthesize_openai
 
+SAMPLE_PHOTO = Path(__file__).resolve().parent.parent / "static" / "sample" / "sample_photo.jpg"
+
 
 def _sha(*parts) -> str:
     h = hashlib.sha1()
@@ -160,6 +162,9 @@ def render_video(proj: Project, settings, opts: RenderOptions, progress=None,
         missing = [str(s.index) for s, ok in zip(proj.slides, proj.approved) if not ok]
         raise ValueError(f"Approve every slide script first (not approved: {', '.join(missing)})")
 
+    if opts.provider == "d-id" and proj.photo_path.read_bytes() == SAMPLE_PHOTO.read_bytes():
+        raise ValueError("The sample deck is using the illustrated sample face, which D-ID can't animate. "
+                         "Upload your own photo in Step 1 (and tick the consent box), then click Make video again.")
     provider = get_provider(opts.provider, settings)
     voice_mode = opts.voice_mode
     if opts.provider == "mock" and voice_mode == "d-id":

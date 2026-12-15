@@ -80,10 +80,26 @@ class DIDProvider(AvatarProvider):
             r = self._send("POST", f"{self.base}/{endpoint}", files={field: (path.name, fh, mime)}, timeout=120)
         return self._check(r)["url"]
 
+    @staticmethod
+    def prepare_photo(photo_path: Path) -> Path:
+        """Upright, RGB, at least 1024 px on the short side: gives D-ID's face detector the best chance."""
+        from PIL import Image, ImageOps
+
+        out = photo_path.with_name(photo_path.stem + "_did.jpg")
+        im = ImageOps.exif_transpose(Image.open(photo_path)).convert("RGB")
+        short = min(im.size)
+        if short < 1024:
+            scale = 1024 / short
+            im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+        if max(im.size) > 2048:
+            im.thumbnail((2048, 2048), Image.LANCZOS)
+        im.save(out, "JPEG", quality=92)
+        return out
+
     def upload_image(self, photo_path: Path) -> str:
         key = str(photo_path.resolve())
         if key not in self._image_cache:
-            self._image_cache[key] = self._upload("images", "image", photo_path)
+            self._image_cache[key] = self._upload("images", "image", self.prepare_photo(photo_path))
         return self._image_cache[key]
 
     def upload_audio(self, audio_path: Path) -> str:
