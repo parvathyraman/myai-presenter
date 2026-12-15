@@ -107,7 +107,7 @@ else:  # tablet / phone preview: one column, summary at the end
 
 
 def _summary_panel():
-    with st.container(border=True):
+    with st.container(border=True, key="mpcard_1"):
         total_words = sum(len(s.split()) for s in proj.scripts) if proj else 0
         mins, secs = divmod(round(total_words / 2.4), 60)
         ui.summary([
@@ -132,7 +132,7 @@ if side is not None:
 
 with main:
     # --- Step 1: uploads --------------------------------------------------------------
-    with st.container(border=True):
+    with st.container(border=True, key="mpcard_2"):
         ui.section(1, "Add your deck and photo",
                    "A **.pptx** file and a **clear, front-facing photo** of yourself, with good light.", done=bool(proj))
         c1, c2 = st.columns([3, 2], gap="large")
@@ -178,7 +178,7 @@ with main:
         st.stop()
 
     # --- Step 2: scripts --------------------------------------------------------------
-    with st.container(border=True):
+    with st.container(border=True, key="mpcard_3"):
         ui.section(2, "Check what you'll say",
                    "Each slide gets a script. **Edit it freely**, or **record your own voice**, then approve it.",
                    done=all_ok, meta=f"{sum(proj.approved)} of {len(proj.slides)} approved" if has_scripts else "")
@@ -270,7 +270,7 @@ with main:
 
     # --- Step 3: settings + render ---------------------------------------------------------
     approved = sum(proj.approved)
-    with st.container(border=True):
+    with st.container(border=True, key="mpcard_4"):
         ui.section(3, "Make your video", "Pick how you'll look and sound, then press **Make video**.",
                    done=video_done)
 

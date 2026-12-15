@@ -310,7 +310,63 @@ hr { border-color: var(--line) !important; }
 .st-key-mp_view { margin-top: .15rem; }
 @media (max-width: 640px) { .st-key-mp_view { display: none; } }
 
+/* ==== Moodboard polish: soft paper, washi tape, polaroids, gradient hairlines ======= */
+/* cards: gradient hairline edge + soft lavender glow */
+[class*="st-key-mpcard_"] {
+  padding: 1.4rem 1.5rem 1.5rem !important; gap: .9rem;
+  border: 1px solid transparent !important; border-radius: 28px !important;
+  background: linear-gradient(rgba(31, 26, 56, .86), rgba(31, 26, 56, .86)) padding-box,
+              linear-gradient(140deg, rgba(187,169,255,.55), rgba(255,176,208,.25) 45%, rgba(159,227,203,.35)) border-box !important;
+  box-shadow: 0 24px 60px -28px rgba(120, 90, 230, .55), 0 2px 0 rgba(255,255,255,.04) inset !important; }
+.mp-sec .badge { background: linear-gradient(135deg, #FFD9E8, #E4DBFF) !important; color: #2A2050 !important;
+  border: none !important; box-shadow: 0 6px 16px -6px rgba(255,176,208,.6); }
+.mp-sec.done .badge { background: linear-gradient(135deg, #C9F2E3, #E4DBFF) !important; }
+.mp-sec h3 { letter-spacing: -.01em; }
+
+/* drop zones: soft pastel paper */
+[data-testid="stFileUploaderDropzone"] { border-radius: 20px !important; border: 1.5px dashed rgba(255,176,208,.45) !important;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(255,176,208,.10), transparent 55%),
+              radial-gradient(120% 140% at 100% 100%, rgba(187,169,255,.14), transparent 55%), rgba(42,36,72,.55) !important; }
+
+/* every slide / photo preview is a polaroid */
+[data-testid="stImage"] { display: inline-block; padding: 10px 10px 30px; background: #FBF9FF; border-radius: 6px;
+  transform: rotate(-1.6deg); box-shadow: 0 18px 34px -14px rgba(0,0,0,.6); transition: transform .35s ease; }
+[data-testid="stImage"]:hover { transform: rotate(0deg) scale(1.015); }
+[data-testid="stImage"] img { border-radius: 2px !important; border: none !important; }
+[data-testid="stImage"] [data-testid="stImageCaption"], [data-testid="stImage"] [data-testid="caption"] {
+  color: #4A4270 !important; font-size: .82rem; margin-top: .45rem; }
+
+/* tracker: pastel paper strip */
+.mp-track { border-radius: 22px; border: 1px solid transparent;
+  background: linear-gradient(rgba(31,26,56,.82), rgba(31,26,56,.82)) padding-box,
+              linear-gradient(90deg, rgba(187,169,255,.5), rgba(255,176,208,.35), rgba(159,227,203,.4)) border-box; }
+
+/* hero collage */
+.mp-collage { position: relative; padding: 2.8rem 2.2rem 1.6rem 1rem; margin-top: 1.2rem; }
+.mp-collage .back { position: absolute; top: .4rem; right: 0; width: 58%; aspect-ratio: 4 / 3; border-radius: 6px;
+  padding: 10px 10px 34px; background: #FBF9FF; transform: rotate(7deg); box-shadow: 0 20px 40px -18px rgba(0,0,0,.6);
+  animation: mp-float 7s ease-in-out infinite; }
+.mp-collage .back div { height: 100%; border-radius: 3px; display: flex; align-items: flex-end; gap: 8%; padding: 14% 12% 10%;
+  background: linear-gradient(160deg, #EDE6FF, #FFE3EE 60%, #DFF6EE); }
+.mp-collage .back div i { flex: 1; border-radius: 4px 4px 0 0; background: #8E78E8; }
+.mp-collage .back div i:nth-child(2) { background: #F08DB4; } .mp-collage .back div i:nth-child(3) { background: #5FC6A6; }
+.mp-collage .back span { position: absolute; left: 12px; bottom: 9px; font-size: .78rem; color: #6B6390; }
+.mp-collage .mp-live { transform: rotate(-1.2deg); z-index: 1; }
+.mp-collage .tape { position: absolute; z-index: 2; top: 1.9rem; left: 40%; width: 110px; height: 28px; transform: rotate(-4deg);
+  background: repeating-linear-gradient(45deg, rgba(255,214,231,.78) 0 8px, rgba(255,226,238,.78) 8px 16px);
+  box-shadow: 0 4px 10px rgba(0,0,0,.18); border-radius: 2px; }
+.mp-collage .sticker { position: absolute; z-index: 3; bottom: .2rem; right: 1.2rem; transform: rotate(-6deg);
+  padding: .45rem .8rem; border-radius: 999px; font-size: .84rem; font-weight: 600; color: #22403A;
+  background: linear-gradient(135deg, #C9F2E3, #E4DBFF); box-shadow: 0 10px 22px -8px rgba(0,0,0,.5); }
+.mp-collage .sticker2 { position: absolute; z-index: 3; top: .3rem; left: -.6rem; transform: rotate(5deg);
+  padding: .38rem .7rem; border-radius: 10px; font-size: .78rem; font-weight: 600; color: #4A2440;
+  background: #FFD9E8; box-shadow: 0 8px 18px -8px rgba(0,0,0,.5); }
+.mp-hero .spark { color: var(--pink); font-size: .32em; vertical-align: super; margin-left: .12em; opacity: .9; }
+@keyframes mp-float { 0%, 100% { transform: rotate(7deg) translateY(0); } 50% { transform: rotate(5.5deg) translateY(-8px); } }
+@media (max-width: 900px) { .mp-collage { padding: 1.4rem .4rem .8rem; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .mp-collage .back { animation: none !important; }
   .mp-top .logo, .mp-top .logo svg .vb path { animation: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .mp-hero .u path { stroke-dashoffset: 0; }
@@ -332,7 +388,7 @@ PHONE_RULES = """
   .mp-hero h1 { font-size: 2.7rem !important; }
   .mp-hero p.sub { font-size: 1rem; }
   .mp-hero .facts { gap: 1rem; flex-wrap: wrap; }
-  .mp-live { display: none; }
+  .mp-collage { display: none; }
   .mp-sc { padding: .8rem .9rem; }
   .mp-sec { flex-wrap: wrap; gap: .5rem; }
   .mp-sec h3 { font-size: 1.6rem !important; }
@@ -409,16 +465,22 @@ def hero() -> None:
         f"""
 <div class="mp-hero">
   <div>
-    <h1><span class="l">Your <span class="rot" aria-label="deck"><span class="rl"><span>deck,</span><span>thesis,</span><span>pitch,</span><span>lecture,</span><span>report,</span><span>deck,</span></span></span></span> <span class="l">presented <span class="u">by you.<svg viewBox="0 0 300 16" preserveAspectRatio="none">
+    <h1><span class="l">Your <span class="rot" aria-label="deck"><span class="rl"><span>deck,</span><span>thesis,</span><span>pitch,</span><span>lecture,</span><span>report,</span><span>deck,</span></span></span></span> <span class="l">presented <span class="u">by you.<span class="spark">✦</span><svg viewBox="0 0 300 16" preserveAspectRatio="none">
       <defs><linearGradient id="mpgrad" x1="0" x2="1"><stop offset="0" stop-color="#BBA9FF"/><stop offset="1" stop-color="#FFB0D0"/></linearGradient></defs>
       <path d="M2 10 Q 20 2, 38 10 T 74 10 T 110 10 T 146 10 T 182 10 T 218 10 T 254 10 T 298 10"/></svg></span></span></h1>
     <p class="sub">Add your slides and one photo. Get back a <mark>video of you presenting them</mark>.</p>
   </div>
-  <div class="mp-live" aria-hidden="true">
+  <div class="mp-collage" aria-hidden="true">
+  <div class="back"><div><i style="height:45%"></i><i style="height:78%"></i><i style="height:60%"></i></div><span>slide 2 · results</span></div>
+  <span class="tape"></span>
+  <span class="sticker2">✦ your face, your voice</span>
+  <div class="mp-live">
     <div class="bar"><span class="rec"></span>Presenting slide 2 of 6<span class="t">00:41</span></div>
     <div class="slide"><b></b><i></i><i class="m"></i><i class="p"></i></div>
     <div class="row"><div class="av"></div><div class="wave">{bars}</div></div>
     <p class="cap">"Hi everyone. Today I'll walk you through <mark>our key results</mark> and what they mean."</p>
+  </div>
+  <span class="sticker">● lip-synced, in 1080p</span>
   </div>
 </div>
 """,
@@ -520,3 +582,5 @@ def apply_view(view: str) -> None:
     st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
 
 TOP_FLAT = ".mp-top { background: none !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; padding-left: 0 !important; margin-bottom: 0 !important; }"
+
+CSS = CSS.replace("</style>", '[data-testid="stImage"] * { color: #4A4270 !important; }\n</style>', 1)
