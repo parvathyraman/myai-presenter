@@ -335,7 +335,7 @@ def hero() -> None:
     <div class="bar"><span class="rec"></span>Presenting slide 2 of 6<span class="t">00:41</span></div>
     <div class="slide"><b></b><i></i><i class="m"></i><i class="p"></i></div>
     <div class="row"><div class="av"></div><div class="wave">{bars}</div></div>
-    <p class="cap">"Gradient boosting lifts recall to <mark>0.75</mark>, so we catch three in four students at risk."</p>
+    <p class="cap">"Hi everyone. Today I'll walk you through <mark>our key results</mark> and what they mean."</p>
   </div>
 </div>
 """,
