@@ -296,6 +296,9 @@ with main:
             with st.container(border=True, key="mpcard_voice"):
                 if clone_id:
                     st.success("Your voice is ready. Every script will be read in your voice.")
+                    if not settings.sarvam_voice_id:
+                        st.caption(f"To keep this voice for next time, add `SARVAM_VOICE_ID = \"{clone_id}\"` "
+                                   "to the app's Secrets.")
                     h1, h2 = st.columns(2)
                     if h1.button("Hear a preview", use_container_width=True):
                         first = next((x for x in proj.scripts if x.strip()), "Hi everyone, welcome to my presentation.")
