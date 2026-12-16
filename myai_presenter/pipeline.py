@@ -25,6 +25,7 @@ from .pptx_reader import SlideContent, read_pptx
 from .script_writer import write_all_scripts
 from .slide_renderer import render_slides
 from .tts import synthesize_free, synthesize_openai
+from .voice_clone import synthesize_clone
 
 SAMPLE_PHOTO = Path(__file__).resolve().parent.parent / "static" / "sample" / "sample_photo.jpg"
 
@@ -43,7 +44,8 @@ def _file_sha(path: Path) -> str:
 @dataclass
 class RenderOptions:
     provider: str = "d-id"              # "d-id" or "mock"
-    voice_mode: str = "d-id"            # "d-id" (D-ID built-in) | "free" (edge-tts) | "openai"
+    voice_mode: str = "d-id"            # "d-id" (D-ID built-in) | "free" (edge-tts) | "openai" | "clone" (Sarvam)
+    clone_voice_id: str | None = None   # Sarvam cloned voice id (svc-...) for voice_mode="clone"
     voice_id: str | None = None         # Microsoft neural voice name, e.g. en-IN-NeerjaNeural
     tts_instructions: str = ""          # OpenAI TTS style prompt
     style: str = "stage"                # "stage" (dark) | "light"
@@ -174,7 +176,9 @@ def render_video(proj: Project, settings, opts: RenderOptions, progress=None,
                         "Slides already lip-synced are kept and won't be charged again.")
         if progress:
             progress(0, 1, "D-ID is out of credits, switching to the free version")
-        return _render(proj, settings, replace(opts, provider="mock", voice_mode="free"), progress, warnings)
+        return _render(proj, settings, replace(opts, provider="mock",
+                                              voice_mode="clone" if opts.voice_mode == "clone" else "free"),
+                       progress, warnings)
 
 
 def _render(proj: Project, settings, opts: RenderOptions, progress, warnings: list[str]) -> Path:
@@ -222,6 +226,16 @@ def _render(proj: Project, settings, opts: RenderOptions, progress, warnings: li
                     free_voice_ok = False
                     audio_path = None
             voice_key = "free:" + audio_path.name if audio_path else "silent"
+        elif voice_mode == "clone":
+            vid = opts.clone_voice_id or settings.sarvam_voice_id
+            if not vid:
+                raise ValueError("Record your voice sample first (Step 3 → Your voice), then press Make video.")
+            audio_path = dirs["audio"] / f"slide_{slide.index:03d}_{_sha('clone', vid, script)}.mp3"
+            if not audio_path.exists():
+                if progress:
+                    progress(i, n, f"{step}: reading the script in your voice")
+                synthesize_clone(script, audio_path, vid, settings.sarvam_api_key, ffmpeg=settings.ffmpeg_bin)
+            voice_key = "clone:" + audio_path.name
         elif voice_mode == "openai":
             audio_path = dirs["audio"] / f"slide_{slide.index:03d}_{_sha(script, opts.tts_instructions, settings.openai_tts_voice)}.mp3"
             if not audio_path.exists():

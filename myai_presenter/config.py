@@ -38,6 +38,8 @@ class Settings:
 
     # D-ID (talking avatar)
     did_api_key: str = field(default_factory=lambda: _env("DID_API_KEY"))
+    sarvam_api_key: str = field(default_factory=lambda: _env("SARVAM_API_KEY"))
+    sarvam_voice_id: str = field(default_factory=lambda: _env("SARVAM_VOICE_ID"))  # optional: reuse a cloned voice
     did_voice_id: str = field(default_factory=lambda: _env("DID_VOICE_ID", "en-IN-NeerjaNeural"))
     did_base_url: str = field(default_factory=lambda: _env("DID_BASE_URL", "https://api.d-id.com"))
 
@@ -57,6 +59,10 @@ class Settings:
     @property
     def has_did(self) -> bool:
         return bool(self.did_api_key)
+
+    @property
+    def has_sarvam(self) -> bool:
+        return bool(self.sarvam_api_key)
 
 
 def get_settings() -> Settings:

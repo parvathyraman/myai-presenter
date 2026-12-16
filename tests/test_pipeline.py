@@ -213,3 +213,28 @@ def test_out_of_did_credits_still_makes_free_video(samples, settings, monkeypatc
     out = render_video(proj, settings, RenderOptions(provider="d-id", voice_mode="d-id"), warnings=warnings)
     assert out.exists() and any("credits ran out" in w for w in warnings)
     assert _mean_volume(out) > -40
+
+
+def test_clone_text_split():
+    from myai_presenter.voice_clone import split_text
+    text = " ".join(["This is a sentence that is fairly long and keeps going for a while."] * 40)
+    parts = split_text(text)
+    assert len(parts) > 1 and all(len(p) <= 900 for p in parts)
+    assert " ".join(parts).split() == text.split()
+
+
+def test_cloned_voice_is_used_for_every_slide(samples, settings, monkeypatch):
+    from myai_presenter.avatar.mock import MockProvider
+    calls = []
+
+    def fake_clone(text, dest, voice_id, api_key, **kw):
+        calls.append(voice_id)
+        return _fake_voice(text, dest, None)
+
+    monkeypatch.setattr("myai_presenter.pipeline.synthesize_clone", fake_clone)
+    monkeypatch.setattr("myai_presenter.pipeline.get_provider", lambda name, s: MockProvider(s))
+    proj = draft_scripts(create_project(*samples, settings), settings)
+    proj.approved = [True] * len(proj.slides)
+    out = render_video(proj, settings, RenderOptions(provider="mock", voice_mode="clone", clone_voice_id="svc-test"))
+    assert out.exists() and calls == ["svc-test"] * len(proj.slides)
+    assert _mean_volume(out) > -40

@@ -102,3 +102,9 @@ Only animate your own photo, or a photo of someone who has given permission. Kee
 - Voice cloning from a consented voice sample (e.g. ElevenLabs), passed to D-ID as audio
 - Read slide images with a vision model so charts and diagrams get explained too
 - Subtitles (.srt) generated from the approved scripts
+
+## Your own cloned voice (optional, Sarvam AI)
+Add `SARVAM_API_KEY` to Secrets and a **My voice (cloned)** option appears in Step 3. Record a short sample once
+(30–60 s, the app gives you text to read), tick the consent box and press **Create my voice**. Every script is then read in
+your voice and lip-synced by D-ID. Paste the voice id into `SARVAM_VOICE_ID` to keep it across sessions.
+Sarvam's instant voice cloning is in beta and billed per character.

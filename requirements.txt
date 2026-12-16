@@ -6,3 +6,4 @@ openai>=1.60
 requests>=2.31
 python-dotenv>=1.0
 edge-tts>=7.0
+sarvamai>=0.1.50

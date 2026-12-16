@@ -15,6 +15,7 @@ from myai_presenter.pipeline import (Project, RenderOptions, create_project, dra
                                      render_video, set_photo)
 from myai_presenter.script_writer import write_slide_script
 from myai_presenter.tts import clean_recording
+from myai_presenter.voice_clone import CloneError, create_voice, synthesize_clone
 
 HERE = Path(__file__).parent
 SAMPLE = HERE / "static" / "sample"
@@ -33,6 +34,11 @@ VOICES = {
     "Sonia · British English, female": "en-GB-SoniaNeural",
     "Ryan · British English, male": "en-GB-RyanNeural",
 }
+MY_VOICE = "My voice (cloned)"
+SAMPLE_TEXT = ("Hi, I'm recording this so Presently can learn how I sound. I usually speak clearly and at a steady pace, "
+               "with a little energy when something excites me. Today I'm reading a few sentences about my work, my "
+               "projects, and the ideas I care about. Data tells a story when you ask it the right questions, and good "
+               "presentations make that story easy to follow. Thank you for listening, and let's get started.")
 PRESENTERS = {"d-id": "Talking photo (lip-synced)", "mock": "Moving photo (free preview)"}
 
 
@@ -51,7 +57,8 @@ def _project():
 
 def _start_over():
     for k in list(st.session_state):
-        del st.session_state[k]
+        if k != "clone_voice_id":  # keep the cloned voice for the next project
+            del st.session_state[k]
 
 
 def _credits(scripts, recordings_count=0):
@@ -65,7 +72,10 @@ provider_options = ["d-id", "mock"] if settings.has_did else ["mock"]
 provider = st.session_state.get("opt_provider", provider_options[0])
 if provider not in provider_options:
     provider = provider_options[0]
-voice_label = st.session_state.get("opt_voice", next(iter(VOICES)))
+VOICE_CHOICES = ([MY_VOICE] if settings.has_sarvam else []) + list(VOICES)
+voice_label = st.session_state.get("opt_voice", VOICE_CHOICES[0])
+if voice_label not in VOICE_CHOICES:
+    voice_label = VOICE_CHOICES[0]
 style = st.session_state.get("opt_style", "stage")
 layout = st.session_state.get("opt_layout", "sidebar")
 
@@ -278,11 +288,53 @@ with main:
         provider = v1.selectbox("Presenter", provider_options, format_func=PRESENTERS.get, key="opt_provider",
                                 help="Talking photo moves your lips in sync with the voice (uses D-ID credits). "
                                      "Moving photo is a free preview without lip sync.")
-        voice_label = v2.selectbox("AI voice", list(VOICES), key="opt_voice",
-                                   help="Used for any slide where you didn't record your own voice.")
+        voice_label = v2.selectbox("Voice", VOICE_CHOICES, key="opt_voice",
+                                   help="Used for any slide where you didn't record yourself in Step 2. "
+                                        "'My voice (cloned)' reads every script in your own voice.")
+        clone_id = st.session_state.get("clone_voice_id") or settings.sarvam_voice_id
+        if voice_label == MY_VOICE:
+            with st.container(border=True, key="mpcard_voice"):
+                if clone_id:
+                    st.success("Your voice is ready. Every script will be read in your voice.")
+                    h1, h2 = st.columns(2)
+                    if h1.button("Hear a preview", use_container_width=True):
+                        first = next((x for x in proj.scripts if x.strip()), "Hi everyone, welcome to my presentation.")
+                        preview = proj.root / "audio" / "clone_preview.mp3"
+                        try:
+                            with st.spinner("Reading in your voice…"):
+                                synthesize_clone(" ".join(first.split()[:40]), preview, clone_id,
+                                                 settings.sarvam_api_key, ffmpeg=settings.ffmpeg_bin)
+                            st.audio(str(preview))
+                        except CloneError as e:
+                            st.error(str(e))
+                    if h2.button("Record a new sample", use_container_width=True):
+                        st.session_state.pop("clone_voice_id", None)
+                        st.rerun()
+                else:
+                    st.markdown("**Teach Presently your voice (one time, about a minute)**")
+                    st.caption("Find a quiet room, press the mic, and read this out at your normal pace:")
+                    st.info(SAMPLE_TEXT)
+                    sample = st.audio_input("Record your voice sample (30–60 seconds)", key="clone_mic")
+                    with st.expander("…or upload a recording of yourself instead"):
+                        sample_up = st.file_uploader("Audio file", type=["mp3", "wav", "m4a"], key="clone_up")
+                    src = sample or sample_up
+                    agree = st.checkbox("This is my own voice, and I agree to Presently creating an AI copy of it "
+                                        "with Sarvam AI.", key="clone_ok")
+                    if st.button("Create my voice", type="primary", disabled=not (src and agree)):
+                        raw = proj.root / "audio" / f"voice_sample{Path(src.name).suffix or '.wav'}"
+                        raw.parent.mkdir(exist_ok=True)
+                        raw.write_bytes(src.getbuffer())
+                        try:
+                            with st.spinner("Creating your voice… (about 10 seconds)"):
+                                st.session_state.clone_voice_id = create_voice(raw, settings.sarvam_api_key,
+                                                                               ffmpeg=settings.ffmpeg_bin)
+                            st.rerun()
+                        except CloneError as e:
+                            st.error(str(e))
         recorded = len(proj.recordings)
         if recorded:
-            st.caption(f"🎙️ {recorded} of {len(proj.slides)} slides use your own recording; the rest use the AI voice.")
+            other = "your cloned voice" if voice_label == MY_VOICE else "the AI voice"
+            st.caption(f"🎙️ {recorded} of {len(proj.slides)} slides use your own recording; the rest use {other}.")
 
         with st.expander("Video look and music"):
             l1, l2 = st.columns(2)
@@ -310,11 +362,18 @@ with main:
 
         if approved < len(proj.slides):
             st.caption(f"Approve the remaining {len(proj.slides) - approved} slide(s) in Step 2 to unlock this button.")
-        if st.button("Make video", type="primary", disabled=approved < len(proj.slides), use_container_width=True):
+        need_sample = voice_label == MY_VOICE and not clone_id
+        if need_sample:
+            st.caption("Create your voice above to unlock this button.")
+        if st.button("Make video", type="primary", disabled=approved < len(proj.slides) or need_sample,
+                     use_container_width=True):
             bar = st.progress(0.0, "Starting…")
             music_path = str(_save_upload(music, Path(music.name).suffix)) if music else None
-            opts = RenderOptions(provider=provider, voice_mode="d-id" if provider == "d-id" else "free",
-                                 voice_id=VOICES[voice_label], style=style, layout=layout, position=position,
+            mine = voice_label == MY_VOICE
+            opts = RenderOptions(provider=provider,
+                                 voice_mode="clone" if mine else ("d-id" if provider == "d-id" else "free"),
+                                 voice_id=None if mine else VOICES[voice_label], clone_voice_id=clone_id if mine else None,
+                                 style=style, layout=layout, position=position,
                                  shape=shape, label="AI-generated presenter" if show_label else None,
                                  music_path=music_path, music_volume=music_volume)
             warnings: list[str] = []
