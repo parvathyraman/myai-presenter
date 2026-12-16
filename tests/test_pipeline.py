@@ -238,3 +238,11 @@ def test_cloned_voice_is_used_for_every_slide(samples, settings, monkeypatch):
     out = render_video(proj, settings, RenderOptions(provider="mock", voice_mode="clone", clone_voice_id="svc-test"))
     assert out.exists() and calls == ["svc-test"] * len(proj.slides)
     assert _mean_volume(out) > -40
+
+
+def test_clone_voice_id_from_sarvam_response():
+    from sarvamai.types import VoiceLibraryCreateResponse
+    from myai_presenter.voice_clone import _find_voice_id
+    res = VoiceLibraryCreateResponse(status="success", data={"voice_id": "svc-123", "status": "ready"})
+    assert _find_voice_id(res) == "svc-123"
+    assert _find_voice_id({"status": "success", "data": {"voice_id": "svc-9"}}) == "svc-9"

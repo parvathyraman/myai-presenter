@@ -57,10 +57,24 @@ def create_voice(sample: Path, api_key: str, name: str = "presently-voice", lang
                 res = client.voice_cloning.create_voice(file=("sample.wav", f, "audio/wav"), **kwargs)
         except Exception as e:  # noqa: BLE001
             raise _friendly(e) from e
-    voice_id = getattr(res, "voice_id", None) or (res.get("voice_id") if isinstance(res, dict) else None)
+    voice_id = _find_voice_id(res)
     if not voice_id:
         raise CloneError("Sarvam didn't return a voice id. Try recording the sample again.")
     return voice_id
+
+
+def _find_voice_id(res):
+    """Sarvam returns {"status": "success", "data": {"voice_id": "svc-...", ...}}."""
+    for obj in (getattr(res, "data", None), res):
+        if obj is None:
+            continue
+        if isinstance(obj, dict):
+            vid = obj.get("voice_id") or (obj.get("data") or {}).get("voice_id")
+        else:
+            vid = getattr(obj, "voice_id", None)
+        if vid:
+            return vid
+    return None
 
 
 def split_text(text: str, limit: int = MAX_CHARS) -> list[str]:
